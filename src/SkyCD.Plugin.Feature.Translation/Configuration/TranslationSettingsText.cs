@@ -4,10 +4,10 @@ using SkyCD.UI.Localization;
 
 namespace SkyCD.Plugin.Feature.Translation.Configuration;
 
-internal static class TranslationSettingsText
+public static class TranslationSettingsText
 {
     /// <summary>Translation namespace for this plugin, derived like the host registry derives it.</summary>
-    internal static readonly string Namespace = TranslationNamespace.FromAssemblyName(
+    public static readonly string Namespace = TranslationNamespace.FromAssemblyName(
         typeof(TranslationSettingsText).Assembly.GetName().Name, ITranslator.ProviderId);
 
     /// <summary>Short-key lookups in <see cref="Namespace"/>.</summary>
