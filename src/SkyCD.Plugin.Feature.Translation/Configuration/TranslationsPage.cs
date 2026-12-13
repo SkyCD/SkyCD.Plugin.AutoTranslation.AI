@@ -16,19 +16,19 @@ using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Ui;
 using SkyCD.SDK.Localization;
 using SkyCD.UI.Localization;
+using SkyCD.UI.Dialogs;
 
 namespace SkyCD.Plugin.Feature.Translation.Configuration;
 
 public sealed class TranslationsPage : IPluginConfigurationCapability, IAiTextGenerationConsumer
 {
     private readonly ITranslationProvider text;
-    private readonly IHostDialogService? dialogApi;
+    internal Func<string, string, QuestionButtons, Task>? ShowResultDialogAsync { get; init; }
 
-    public TranslationsPage(ITranslationProvider? translations = null, IHostDialogService? dialogApi = null,
+    public TranslationsPage(ITranslationProvider? translations = null,
         ITranslationRegistry? registry = null)
     {
         text = translations ?? new ScopedTranslationProvider(TranslationSettingsText.Text);
-        this.dialogApi = dialogApi;
         registry?.RegisterCatalog(Catalogs);
     }
 
@@ -135,7 +135,7 @@ public sealed class TranslationsPage : IPluginConfigurationCapability, IAiTextGe
             async Task ShowResultAsync(string resultKey)
             {
                 ShowStatus(null);
-                if (dialogApi is null)
+                if (ShowResultDialogAsync is null && TopLevel.GetTopLevel(test) is not Window { IsVisible: true })
                 {
                     ShowStatus(resultKey);
                     return;
@@ -143,10 +143,16 @@ public sealed class TranslationsPage : IPluginConfigurationCapability, IAiTextGe
 
                 try
                 {
-                    await dialogApi.AskAsync(new QuestionRequest(
-                        text.Get(TranslationSettingsText.TestResultTitle),
-                        text.Get(resultKey),
-                        QuestionButtons.Ok));
+                    var title = text.Get(TranslationSettingsText.TestResultTitle);
+                    var message = text.Get(resultKey);
+                    if (ShowResultDialogAsync is { } showResult)
+                    {
+                        await showResult(title, message, QuestionButtons.Ok);
+                    }
+                    else
+                    {
+                        await QuestionDialog.AskAsync(title, message, QuestionButtons.Ok, icon: QuestionIcon.Information);
+                    }
                 }
                 catch (Exception)
                 {
