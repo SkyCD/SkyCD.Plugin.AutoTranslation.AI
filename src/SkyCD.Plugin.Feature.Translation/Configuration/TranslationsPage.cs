@@ -3,22 +3,18 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
-using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
-using IconPacks.Avalonia;
 using IconPacks.Avalonia.Lucide;
+using SkyCD.Plugin.Feature.Translation.Views;
 using SkyCD.SDK.Capabilities.AiText;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Ui;
 using SkyCD.SDK.Localization;
-using SkyCD.UI.Controls.Inputs;
-using SkyCD.UI.Icons;
 using SkyCD.UI.Localization;
 
 namespace SkyCD.Plugin.Feature.Translation.Configuration;
@@ -68,56 +64,20 @@ public sealed class TranslationsPage : IPluginConfigurationCapability, IAiTextGe
                 selected = available;
             }
 
-            var picker = new ComboBox
-            {
-                ItemsSource = backends,
-                SelectedItem = selected,
-                ItemTemplate = new FuncDataTemplate<TranslationBackend>((backend, _) =>
-                {
-                    if (backend is null) return null;
-                    Control icon = ProviderBrandIcons.TryCreate(backend.Brand) is not null
-                        ? new ProviderBrandIcon { Brand = backend.Brand }
-                        : LlmBackendIcons.TryCreate(backend.Brand)
-                            ?? AgentIcon.TryCreate(backend.IconPaths)
-                            ?? new PackIconControl { Kind = backend.Icon, VerticalAlignment = VerticalAlignment.Center };
-                    icon.Bind(Layoutable.WidthProperty, icon.GetResourceObservable("SkyIconSize"));
-                    icon.Bind(Layoutable.HeightProperty, icon.GetResourceObservable("SkyIconSize"));
-                    var name = new TextBlock { Text = backend.Name, VerticalAlignment = VerticalAlignment.Center };
-                    if (backend.NameKey is { } nameKey)
-                        name.Bind(TextBlock.TextProperty, TranslateExtension.CreateBinding(TranslationSettingsText.Namespace, nameKey));
-                    var row = new StackPanel
-                    {
-                        Orientation = Orientation.Horizontal,
-                        Children = { icon, name }
-                    };
-                    row.Bind(StackPanel.SpacingProperty, row.GetResourceObservable("SkySpaceSm"));
-                    return row;
-                })
-            };
-            var providerLabel = LocalizedLabel(TranslationSettingsText.Provider);
-            AutomationProperties.SetLabeledBy(picker, providerLabel);
-
-            var details = new TextBlock { TextWrapping = TextWrapping.Wrap };
-            var setupLinkText = new TextBlock { TextDecorations = TextDecorations.Underline };
-            setupLinkText.Bind(TextBlock.ForegroundProperty, setupLinkText.GetResourceObservable("ThemeForegroundBrush"));
-            var setupLink = new HyperlinkButton
-            {
-                IsVisible = false,
-                HorizontalAlignment = HorizontalAlignment.Left,
-                Content = setupLinkText
-            };
-            var key = new LabeledTextBox { PasswordChar = '●' };
-            key.Bind(LabeledTextBox.LabelProperty,
-                TranslateExtension.CreateBinding(TranslationSettingsText.Namespace, TranslationSettingsText.ApiKey));
-            var region = new LabeledTextBox { Text = settings.GetValueOrDefault(TranslationBackend.RegionSetting) };
-            region.Bind(LabeledTextBox.LabelProperty,
-                TranslateExtension.CreateBinding(TranslationSettingsText.Namespace, TranslationSettingsText.Region));
-            var test = new Button
-            {
-                Name = "TranslationTestButton",
-                Classes = { "text-action" },
-                VerticalAlignment = VerticalAlignment.Center
-            };
+            var panel = new TranslationSettingsView();
+            var picker = panel.ProviderPicker;
+            picker.ItemsSource = backends;
+            picker.SelectedItem = selected;
+            var details = panel.Details;
+            var setupLinkText = panel.SetupLinkText;
+            var setupLink = panel.SetupLink;
+            var key = panel.ApiKey;
+            var region = panel.Region;
+            region.Text = settings.GetValueOrDefault(TranslationBackend.RegionSetting);
+            var test = panel.TranslationTestButton;
+            var status = panel.Status;
+            var spinner = (Arc)panel.Resources["TestSpinner"]!;
+            var spinnerAngle = (RotateTransform)spinner.RenderTransform!;
             IDisposable? testContentBinding = null;
             IDisposable? testNameBinding = null;
             void BindTestContent(string key)
@@ -136,32 +96,6 @@ public sealed class TranslationsPage : IPluginConfigurationCapability, IAiTextGe
 
             BindTestContent(TranslationSettingsText.TestProvider);
             BindTestName(TranslationSettingsText.TestProvider);
-            var keyField = new Grid
-            {
-                ColumnDefinitions = new ColumnDefinitions("*,Auto"),
-                Children = { key, test }
-            };
-            Grid.SetColumn(test, 1);
-            keyField.Bind(Grid.ColumnSpacingProperty, keyField.GetResourceObservable("SkySpaceSm"));
-            var usage = LocalizedLabel(TranslationSettingsText.TestUsage);
-            usage.TextWrapping = TextWrapping.Wrap;
-            var status = new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false };
-            AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
-            var spinnerAngle = new RotateTransform();
-            var spinner = new Arc
-            {
-                Name = "TranslationTestSpinner",
-                StartAngle = 0,
-                SweepAngle = 270,
-                StrokeThickness = 2,
-                StrokeLineCap = PenLineCap.Round,
-                RenderTransform = spinnerAngle,
-                RenderTransformOrigin = RelativePoint.Center,
-                IsHitTestVisible = false
-            };
-            spinner.Bind(Shape.StrokeProperty, spinner.GetResourceObservable("ThemeForegroundBrush"));
-            spinner.Bind(Layoutable.WidthProperty, spinner.GetResourceObservable("SkyIconSize"));
-            spinner.Bind(Layoutable.HeightProperty, spinner.GetResourceObservable("SkyIconSize"));
             var spinnerTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
             spinnerTimer.Tick += (_, _) => spinnerAngle.Angle = (spinnerAngle.Angle + 30) % 360;
             IDisposable? statusBinding = null;
@@ -322,17 +256,12 @@ public sealed class TranslationsPage : IPluginConfigurationCapability, IAiTextGe
 
             UpdateFields();
             saveFields = SaveFields;
-            var panel = new StackPanel
-            {
-                Children = { Field(providerLabel, picker), details, setupLink, keyField, region, usage, status }
-            };
             panel.DetachedFromVisualTree += (_, _) =>
             {
                 pageClosed = true;
                 spinnerTimer.Stop();
                 activeTest?.Cancel();
             };
-            panel.Bind(StackPanel.SpacingProperty, panel.GetResourceObservable("SkySpaceSm"));
             return panel;
         }, token =>
         {
@@ -358,19 +287,4 @@ public sealed class TranslationsPage : IPluginConfigurationCapability, IAiTextGe
     private static bool IsUnknownDestination(string? destination) =>
         string.IsNullOrWhiteSpace(destination) ||
         string.Equals(destination, "unknown", StringComparison.OrdinalIgnoreCase);
-
-    private static StackPanel Field(TextBlock label, Control editor)
-    {
-        var field = new StackPanel { Children = { label, editor } };
-        field.Bind(StackPanel.SpacingProperty, field.GetResourceObservable("SkySpaceXxs"));
-        field.Bind(Control.IsVisibleProperty, label.GetObservable(Control.IsVisibleProperty));
-        return field;
-    }
-
-    private static TextBlock LocalizedLabel(string key)
-    {
-        var label = new TextBlock();
-        label.Bind(TextBlock.TextProperty, TranslateExtension.CreateBinding(TranslationSettingsText.Namespace, key));
-        return label;
-    }
 }
