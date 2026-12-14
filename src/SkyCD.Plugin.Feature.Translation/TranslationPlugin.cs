@@ -17,12 +17,12 @@ using SkyCD.Plugin.Feature.Translation.Exceptions;
 using SkyCD.Plugin.Feature.Translation.Parsing;
 using SkyCD.Plugin.Feature.Translation.Provisioning;
 using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Capabilities.AiText;
+using SkyCD.SDK.Capabilities.Ai;
 using LegacyTranslator = LegacyTranslationContracts::SkyCD.Plugin.Feature.Translation.Contracts.ITranslator;
 
 namespace SkyCD.Plugin.Feature.Translation;
 
-public sealed class TranslationPlugin : IPluginSettingsConsumer, ITranslator, LegacyTranslator, IAiTextGenerationConsumer
+public sealed class TranslationPlugin : IPluginSettingsConsumer, ITranslator, LegacyTranslator, IAIServiceConsumer
 {
     private const int BatchLimit = 25;
     private const int AzureCharacterLimit = 50_000;
@@ -36,9 +36,9 @@ public sealed class TranslationPlugin : IPluginSettingsConsumer, ITranslator, Le
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromSeconds(20) };
     private readonly HttpClient client;
     private volatile IReadOnlyDictionary<string, string?> settings = new Dictionary<string, string?>();
-    private IAiTextGenerationApi? aiText;
+    private IArtifactIntelligentServicesProvider? aiText;
 
-    public void InitializeAiTextGeneration(IAiTextGenerationApi api) => aiText = api;
+    public void InitializeAIServices(IArtifactIntelligentServicesProvider api) => aiText = api;
 
     public TranslationPlugin() : this(Client) { }
 
@@ -156,18 +156,17 @@ public sealed class TranslationPlugin : IPluginSettingsConsumer, ITranslator, Le
     private async Task<IReadOnlyList<string>> TranslateWithAiAsync(string targetId, IReadOnlyList<string> values,
         string language, CancellationToken cancellationToken)
     {
-        var api = aiText ?? throw new AiTextGenerationException(AiTextFailureKind.TargetUnavailable,
+        var service = aiText?.AvailableAIServiceProviders.FirstOrDefault(candidate => candidate.Id == targetId) ?? throw new AiGenerationException(AiFailureKind.TargetUnavailable,
             "the selected AI backend is unavailable");
         var targetLanguage = CultureInfo.GetCultureInfo(language).EnglishName;
         var instructions = $"Translate the supplied plain text to {targetLanguage}. Return only the translation.";
         var translated = new List<string>(values.Count);
         foreach (var value in values)
         {
-            var result = await api.GenerateTextAsync(new AiTextRequest(targetId, instructions, value),
-                cancellationToken).ConfigureAwait(false);
+            var result = (await service.AskAsync(value, instructions, cancellationToken: cancellationToken).ConfigureAwait(false)).Text;
             if (string.IsNullOrWhiteSpace(result))
             {
-                throw new AiTextGenerationException(AiTextFailureKind.EmptyResult,
+                throw new AiGenerationException(AiFailureKind.EmptyResult,
                     "the selected AI backend returned an empty result");
             }
 

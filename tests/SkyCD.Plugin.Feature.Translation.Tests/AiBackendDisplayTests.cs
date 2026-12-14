@@ -5,7 +5,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using SkyCD.Plugin.Feature.Translation.Configuration;
 using SkyCD.Plugin.Feature.Translation.Provisioning;
-using SkyCD.SDK.Capabilities.AiText;
+using SkyCD.SDK.Capabilities.Ai;
 using SkyCD.UI.Localization;
 using Xunit;
 
@@ -20,9 +20,9 @@ public sealed class AiBackendDisplayTests
     [Fact]
     public void FromTargetKeepsProviderArtwork()
     {
-        var backend = TranslationsPage.FromTarget(new AiTextTarget("abc", "Ollama · llama3.2", "http://127.0.0.1:11434")
+        var backend = TranslationsPage.FromTarget(new TestAIService("abc", "Ollama · llama3.2", "http://127.0.0.1:11434")
         {
-            Brand = "llm-backend:ollama"
+            Icon = new("llm-backend:ollama")
         });
 
         Assert.Equal("ai:abc", backend.Id);
@@ -36,9 +36,9 @@ public sealed class AiBackendDisplayTests
     [Fact]
     public void FromTargetKeepsAgentArtwork()
     {
-        var backend = TranslationsPage.FromTarget(new AiTextTarget("node.exe", "Gemini CLI · ACP", "unknown")
+        var backend = TranslationsPage.FromTarget(new TestAIService("node.exe", "Gemini CLI · ACP", "unknown")
         {
-            IconPaths = ["M0 0h10v10H0z"]
+            Icon = new(null, ["M0 0h10v10H0z"])
         });
 
         Assert.Equal("ai:node.exe", backend.Id);
@@ -55,7 +55,7 @@ public sealed class AiBackendDisplayTests
         foreach (var destination in new[] { "unknown", "UNKNOWN", "", "  " })
         {
             var key = Assert.IsType<string>(TranslationsPage.FromTarget(
-                new AiTextTarget("agent", "Agent · ACP", destination)).SetupKey);
+                new TestAIService("agent", "Agent · ACP", destination)).SetupKey);
 
             Assert.Equal(TranslationSettingsText.AiBackendSetup, key);
             Assert.NotEqual(key, service.ForNamespace(TranslationSettingsText.Namespace).Get(key, CultureInfo.GetCultureInfo("en")));

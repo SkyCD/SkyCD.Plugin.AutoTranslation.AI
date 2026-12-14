@@ -5,7 +5,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.Translation.Configuration;
-using SkyCD.SDK.Capabilities.AiText;
+using SkyCD.SDK.Capabilities.Ai;
 using Xunit;
 
 namespace SkyCD.Plugin.Feature.Translation.Tests;
@@ -158,15 +158,15 @@ public sealed class TranslationProviderTestFlowTests
         }
     }
 
-    private sealed class RecordingAi : IAiTextGenerationApi
+    private sealed class RecordingAi : IArtifactIntelligentServicesProvider
     {
-        public AiTextRequest? Request { get; private set; }
+        public TestAIRequest? Request { get; private set; }
 
-        public IReadOnlyList<AiTextTarget> GetTargets() => [new("plugin/model", "Test model", "Local")];
+        public IReadOnlyList<IAIService> AvailableAIServiceProviders => [new TestAIService("plugin/model", "Test model", "Local", AskAsync)];
 
-        public Task<string> GenerateTextAsync(AiTextRequest request, CancellationToken cancellationToken = default)
+        private Task<string> AskAsync(string input, string? instructions, CancellationToken cancellationToken)
         {
-            Request = request;
+            Request = new TestAIRequest("plugin/model", instructions, input);
             return Task.FromResult("Hallo Welt");
         }
     }

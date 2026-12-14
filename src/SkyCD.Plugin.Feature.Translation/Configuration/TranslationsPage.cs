@@ -11,7 +11,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using IconPacks.Avalonia.Lucide;
 using SkyCD.Plugin.Feature.Translation.Views;
-using SkyCD.SDK.Capabilities.AiText;
+using SkyCD.SDK.Capabilities.Ai;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Ui;
 using SkyCD.SDK.Localization;
@@ -20,7 +20,7 @@ using SkyCD.UI.Dialogs;
 
 namespace SkyCD.Plugin.Feature.Translation.Configuration;
 
-public sealed class TranslationsPage : IPluginConfigurationCapability, IAiTextGenerationConsumer
+public sealed class TranslationsPage : IPluginConfigurationCapability, IAIServiceConsumer
 {
     private readonly ITranslationProvider text;
     internal Func<string, string, QuestionButtons, Task>? ShowResultDialogAsync { get; init; }
@@ -33,9 +33,9 @@ public sealed class TranslationsPage : IPluginConfigurationCapability, IAiTextGe
     }
 
 
-    private IAiTextGenerationApi? aiText;
+    private IArtifactIntelligentServicesProvider? aiText;
 
-    public void InitializeAiTextGeneration(IAiTextGenerationApi api) => aiText = api;
+    public void InitializeAIServices(IArtifactIntelligentServicesProvider api) => aiText = api;
 
     public IReadOnlyList<PluginConfigurationDescriptor> Configurations =>
         [new("translations", text.Get(TranslationSettingsText.Title))];
@@ -53,7 +53,7 @@ public sealed class TranslationsPage : IPluginConfigurationCapability, IAiTextGe
         return Task.FromResult(new PluginConfigurationPage(() =>
         {
             var backends = TranslationBackend.All.Concat(
-                (aiText?.GetTargets() ?? []).Select(FromTarget)).ToList();
+                (aiText?.AvailableAIServiceProviders ?? []).Select(FromTarget)).ToList();
             var available = backends.Find(backend => backend.Id == selected.Id);
             if (available is null)
             {
@@ -282,13 +282,13 @@ public sealed class TranslationsPage : IPluginConfigurationCapability, IAiTextGe
         }));
     }
 
-    internal static TranslationBackend FromTarget(AiTextTarget target) =>
-        new(TranslationBackend.AiPrefix + target.Id, target.DisplayName,
+    internal static TranslationBackend FromTarget(IAIService target) =>
+        new(TranslationBackend.AiPrefix + target.Id, target.Name,
             PackIconLucideKind.Bot, target.ProcessingDestination,
             SetupKey: IsUnknownDestination(target.ProcessingDestination)
                 ? TranslationSettingsText.AiBackendSetup
                 : null,
-            Brand: target.Brand, IconPaths: target.IconPaths);
+            Brand: target.Icon?.ArtworkKey, IconPaths: target.Icon?.MonochromePaths);
 
     private static bool IsUnknownDestination(string? destination) =>
         string.IsNullOrWhiteSpace(destination) ||
