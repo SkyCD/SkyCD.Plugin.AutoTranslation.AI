@@ -1,4 +1,4 @@
 using SkyCD.Plugin.Feature.Translation.Provisioning;
-using SkyCD.SDK.Lifecycle;
+using SkyCD.SDK.Attributes;
 
 [assembly: PluginId(ITranslator.ProviderId)]
