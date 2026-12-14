@@ -283,8 +283,8 @@ public sealed class TranslationsPage : IPluginConfigurationCapability
 
     internal static TranslationBackend FromTarget(IArtificialIntelligenceService target) =>
         new(TranslationBackend.AiPrefix + target.Id, target.Name,
-            PackIconLucideKind.Bot, target.ProcessingDestination,
-            SetupKey: IsUnknownDestination(target.ProcessingDestination)
+            PackIconLucideKind.Bot, target.ProcessingLocation,
+            SetupKey: IsUnknownDestination(target.ProcessingLocation)
                 ? TranslationSettingsText.AiBackendSetup
                 : null,
             IconBytes: target.Icon);

@@ -16,7 +16,7 @@ internal sealed class TestAIService(string id, string name, string destination,
     public bool? IsThinking => null;
     public long ContextWindow => 0;
     public byte[] Icon { get; init; } = [];
-    public string ProcessingDestination => destination;
+    public string ProcessingLocation => destination;
     public IReadOnlyList<string> AttachmentMediaTypes => [];
 
     public async Task<AIResponse> AskAsync(string text, string? instructions = null, AttachedFile[]? files = null,
