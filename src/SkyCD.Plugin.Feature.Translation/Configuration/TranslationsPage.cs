@@ -11,7 +11,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using IconPacks.Avalonia.Lucide;
 using SkyCD.Plugin.Feature.Translation.Views;
-using SkyCD.SDK.Capabilities.Ai;
+using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Ui;
 using SkyCD.SDK.Localization;

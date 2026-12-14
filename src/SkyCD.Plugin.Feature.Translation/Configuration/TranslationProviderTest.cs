@@ -6,7 +6,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.Translation.Exceptions;
-using SkyCD.SDK.Capabilities.Ai;
+using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 
 namespace SkyCD.Plugin.Feature.Translation.Configuration;
 

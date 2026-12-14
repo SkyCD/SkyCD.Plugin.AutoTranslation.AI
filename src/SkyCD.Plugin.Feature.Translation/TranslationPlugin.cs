@@ -17,7 +17,7 @@ using SkyCD.Plugin.Feature.Translation.Exceptions;
 using SkyCD.Plugin.Feature.Translation.Parsing;
 using SkyCD.Plugin.Feature.Translation.Provisioning;
 using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Capabilities.Ai;
+using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 using LegacyTranslator = LegacyTranslationContracts::SkyCD.Plugin.Feature.Translation.Contracts.ITranslator;
 
 namespace SkyCD.Plugin.Feature.Translation;
