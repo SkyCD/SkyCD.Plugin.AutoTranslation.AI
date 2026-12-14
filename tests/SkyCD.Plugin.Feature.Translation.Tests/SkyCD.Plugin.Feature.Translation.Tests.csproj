@@ -19,6 +19,6 @@
     <ItemGroup>
         <ProjectReference Include="../../src/SkyCD.Plugin.Feature.Translation/SkyCD.Plugin.Feature.Translation.csproj" />
         <ProjectReference Include="$(SkyCDHostRoot)/src/SkyCD.UI/SkyCD.UI.csproj" />
-        <PackageReference Include="SkyCD.UI.Localization" Version="[0.1.0-alpha.3]" />
+        <PackageReference Include="SkyCD.UI.Localization" Version="[0.1.0-alpha.4]" />
     </ItemGroup>
 </Project>

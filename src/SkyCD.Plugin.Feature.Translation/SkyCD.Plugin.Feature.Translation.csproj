@@ -22,8 +22,8 @@
         <PackageReference Include="SkyCD.Resource.Icons.LlmBackends" Version="0.2.0" />
         <!-- Existing GenDesc consumers resolve this interface from the host. -->
         <PackageReference Include="SkyCD.Plugin.Feature.Translation.Contracts" Version="[0.2.0]" Aliases="LegacyTranslationContracts" PrivateAssets="all" />
-        <PackageReference Include="SkyCD.UI.Components" Version="[0.1.0-alpha.7]" PrivateAssets="all" />
-        <PackageReference Include="SkyCD.UI.Localization" Version="[0.1.0-alpha.3]" PrivateAssets="all" />
+        <PackageReference Include="SkyCD.UI.Components" Version="[0.1.0-alpha.12]" PrivateAssets="all" />
+        <PackageReference Include="SkyCD.UI.Localization" Version="[0.1.0-alpha.4]" PrivateAssets="all" />
         <ProjectReference Include="$(SkyCDHostRoot)/src/SkyCD.UI/SkyCD.UI.csproj" PrivateAssets="all" Private="false" />
     </ItemGroup>
     <ItemGroup>
