@@ -288,7 +288,7 @@ public sealed class TranslationsPage : IPluginConfigurationCapability, IAIServic
             SetupKey: IsUnknownDestination(target.ProcessingDestination)
                 ? TranslationSettingsText.AiBackendSetup
                 : null,
-            Brand: target.Icon?.ArtworkKey, IconPaths: target.Icon?.MonochromePaths);
+            IconBytes: target.Icon);
 
     private static bool IsUnknownDestination(string? destination) =>
         string.IsNullOrWhiteSpace(destination) ||

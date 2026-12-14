@@ -13,7 +13,7 @@ internal sealed class TestAIService(string id, string name, string destination,
     public string Name => name;
     public string Model => id;
     public AIReasoning Reasoning => AIReasoning.Default;
-    public AIServiceIcon? Icon { get; init; }
+    public byte[] Icon { get; init; } = [];
     public string ProcessingDestination => destination;
     public IReadOnlyList<string> AttachmentMediaTypes => [];
 
