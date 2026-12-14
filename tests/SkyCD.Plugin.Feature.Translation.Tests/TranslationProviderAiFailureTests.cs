@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,18 +12,18 @@ namespace SkyCD.Plugin.Feature.Translation.Tests;
 public sealed class TranslationProviderAiFailureTests
 {
     [Theory]
-    [InlineData(AiFailureKind.AgentNotStarted, TranslationSettingsText.TestAgentStart)]
-    [InlineData(AiFailureKind.AuthenticationRequired, TranslationSettingsText.TestAuthenticationRequired)]
-    [InlineData(AiFailureKind.TimedOut, TranslationSettingsText.TestTimeout)]
-    [InlineData(AiFailureKind.TargetUnavailable, TranslationSettingsText.TestUnavailable)]
-    [InlineData(AiFailureKind.EmptyResult, TranslationSettingsText.TestEmptyResult)]
-    [InlineData(AiFailureKind.NetworkUnreachable, TranslationSettingsText.TestNetwork)]
-    [InlineData(AiFailureKind.RateLimited, TranslationSettingsText.TestQuota)]
-    [InlineData(AiFailureKind.RequestRejected, TranslationSettingsText.TestRejected)]
-    [InlineData(AiFailureKind.Unknown, TranslationSettingsText.TestFailed)]
-    public async Task AiFailuresReturnActionableFeedback(AiFailureKind kind, string expected)
+    [InlineData(typeof(AiAgentNotStartedException), TranslationSettingsText.TestAgentStart)]
+    [InlineData(typeof(AiAuthenticationRequiredException), TranslationSettingsText.TestAuthenticationRequired)]
+    [InlineData(typeof(AiTimedOutException), TranslationSettingsText.TestTimeout)]
+    [InlineData(typeof(AiTargetUnavailableException), TranslationSettingsText.TestUnavailable)]
+    [InlineData(typeof(AiEmptyResultException), TranslationSettingsText.TestEmptyResult)]
+    [InlineData(typeof(AiNetworkUnreachableException), TranslationSettingsText.TestNetwork)]
+    [InlineData(typeof(AiRateLimitedException), TranslationSettingsText.TestQuota)]
+    [InlineData(typeof(AiRequestRejectedException), TranslationSettingsText.TestRejected)]
+    [InlineData(typeof(AiUnknownFailureException), TranslationSettingsText.TestFailed)]
+    public async Task AiFailuresReturnActionableFeedback(Type failureType, string expected)
     {
-        Assert.Equal(expected, await TranslationProviderTest.RunAsync(Settings(), new FailingAi(kind),
+        Assert.Equal(expected, await TranslationProviderTest.RunAsync(Settings(), new FailingAi(failureType),
             CancellationToken.None));
     }
 
@@ -36,17 +37,17 @@ public sealed class TranslationProviderAiFailureTests
     private static Dictionary<string, string?> Settings() =>
         new() { ["backend"] = "ai:plugin/model" };
 
-    private sealed class FailingAi(AiFailureKind kind) : IArtifactIntelligentServicesProvider
+    private sealed class FailingAi(Type failureType) : IArtifactIntelligentServicesProvider
     {
-        public IReadOnlyList<IAIService> AvailableAIServiceProviders => [new TestAIService("plugin/model", "Test model", "Local", AskAsync)];
+        public IReadOnlyList<IArtificialIntelligenceService> AvailableAIServiceProviders => [new TestAIService("plugin/model", "Test model", "Local", AskAsync)];
 
         private Task<string> AskAsync(string input, string? instructions, CancellationToken cancellationToken) =>
-            Task.FromException<string>(new AiGenerationException(kind, "safe reason"));
+            Task.FromException<string>((Exception)Activator.CreateInstance(failureType, [null])!);
     }
 
     private sealed class EmptyAi : IArtifactIntelligentServicesProvider
     {
-        public IReadOnlyList<IAIService> AvailableAIServiceProviders => [new TestAIService("plugin/model", "Test model", "Local", AskAsync)];
+        public IReadOnlyList<IArtificialIntelligenceService> AvailableAIServiceProviders => [new TestAIService("plugin/model", "Test model", "Local", AskAsync)];
 
         private Task<string> AskAsync(string input, string? instructions, CancellationToken cancellationToken) =>
             Task.FromResult("   ");

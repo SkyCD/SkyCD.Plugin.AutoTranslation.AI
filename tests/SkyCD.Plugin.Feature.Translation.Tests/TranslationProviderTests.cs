@@ -19,9 +19,8 @@ public sealed class TranslationProviderTests
     public async Task SelectedAiBackendReceivesOnlyTheSuppliedTranslationValues()
     {
         using var client = new HttpClient();
-        var provider = new TranslationPlugin(client);
         var aiText = new RecordingAiText();
-        provider.InitializeAIServices(aiText);
+        var provider = new TranslationPlugin(client, aiText);
         provider.ApplySettings(new Dictionary<string, string?> { ["backend"] = "ai:provider/model" });
 
         var result = await provider.TranslateAsync(["Story"], "lt", CancellationToken.None);
@@ -262,7 +261,7 @@ public sealed class TranslationProviderTests
     {
         public List<TestAIRequest> Requests { get; } = [];
 
-        public IReadOnlyList<IAIService> AvailableAIServiceProviders => [new TestAIService("provider/model", "Test model", "Local", AskAsync)];
+        public IReadOnlyList<IArtificialIntelligenceService> AvailableAIServiceProviders => [new TestAIService("provider/model", "Test model", "Local", AskAsync)];
 
         private Task<string> AskAsync(string input, string? instructions, CancellationToken cancellationToken)
         {

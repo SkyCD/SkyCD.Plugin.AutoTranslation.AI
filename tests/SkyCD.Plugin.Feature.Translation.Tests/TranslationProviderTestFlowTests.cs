@@ -162,7 +162,7 @@ public sealed class TranslationProviderTestFlowTests
     {
         public TestAIRequest? Request { get; private set; }
 
-        public IReadOnlyList<IAIService> AvailableAIServiceProviders => [new TestAIService("plugin/model", "Test model", "Local", AskAsync)];
+        public IReadOnlyList<IArtificialIntelligenceService> AvailableAIServiceProviders => [new TestAIService("plugin/model", "Test model", "Local", AskAsync)];
 
         private Task<string> AskAsync(string input, string? instructions, CancellationToken cancellationToken)
         {

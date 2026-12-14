@@ -30,15 +30,13 @@ internal static class TranslationProviderTest
             // AI targets can perform synchronous work before returning their task.
             return await Task.Run(async () =>
             {
-                var translator = client is null ? new TranslationPlugin() : new TranslationPlugin(client);
+                var translator = client is null ? new TranslationPlugin(aiText) : new TranslationPlugin(client, aiText);
                 translator.ApplySettings(settings);
                 if (backend.Id.StartsWith(TranslationBackend.AiPrefix, StringComparison.Ordinal))
                 {
                     var targetId = backend.Id[TranslationBackend.AiPrefix.Length..];
                     if (aiText is null || !aiText.AvailableAIServiceProviders.Any(target => target.Id == targetId))
                         return TranslationSettingsText.TestUnavailable;
-
-                    translator.InitializeAIServices(aiText);
                 }
 
                 testToken.ThrowIfCancellationRequested();
@@ -57,21 +55,21 @@ internal static class TranslationProviderTest
             var cause = exception is TranslationRequestException { InnerException: { } inner } ? inner : exception;
             return cause switch
             {
-                AiGenerationException { Kind: AiFailureKind.AgentNotStarted } =>
+                AiAgentNotStartedException =>
                     TranslationSettingsText.TestAgentStart,
-                AiGenerationException { Kind: AiFailureKind.AuthenticationRequired } =>
+                AiAuthenticationRequiredException =>
                     TranslationSettingsText.TestAuthenticationRequired,
-                AiGenerationException { Kind: AiFailureKind.TimedOut } =>
+                AiTimedOutException =>
                     TranslationSettingsText.TestTimeout,
-                AiGenerationException { Kind: AiFailureKind.TargetUnavailable } =>
+                AiTargetUnavailableException =>
                     TranslationSettingsText.TestUnavailable,
-                AiGenerationException { Kind: AiFailureKind.EmptyResult } =>
+                AiEmptyResultException =>
                     TranslationSettingsText.TestEmptyResult,
-                AiGenerationException { Kind: AiFailureKind.NetworkUnreachable } =>
+                AiNetworkUnreachableException =>
                     TranslationSettingsText.TestNetwork,
-                AiGenerationException { Kind: AiFailureKind.RateLimited } =>
+                AiRateLimitedException =>
                     TranslationSettingsText.TestQuota,
-                AiGenerationException { Kind: AiFailureKind.RequestRejected } =>
+                AiRequestRejectedException =>
                     TranslationSettingsText.TestRejected,
                 HttpRequestException
                 {

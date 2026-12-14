@@ -20,22 +20,21 @@ using SkyCD.UI.Dialogs;
 
 namespace SkyCD.Plugin.Feature.Translation.Configuration;
 
-public sealed class TranslationsPage : IPluginConfigurationCapability, IAIServiceConsumer
+public sealed class TranslationsPage : IPluginConfigurationCapability
 {
     private readonly ITranslationProvider text;
     internal Func<string, string, QuestionButtons, Task>? ShowResultDialogAsync { get; init; }
 
     public TranslationsPage(ITranslationProvider? translations = null,
-        ITranslationRegistry? registry = null)
+        ITranslationRegistry? registry = null, IArtifactIntelligentServicesProvider? aiText = null)
     {
         text = translations ?? new ScopedTranslationProvider(TranslationSettingsText.Text);
         registry?.RegisterCatalog(Catalogs);
+        this.aiText = aiText;
     }
 
 
-    private IArtifactIntelligentServicesProvider? aiText;
-
-    public void InitializeAIServices(IArtifactIntelligentServicesProvider api) => aiText = api;
+    private readonly IArtifactIntelligentServicesProvider? aiText;
 
     public IReadOnlyList<PluginConfigurationDescriptor> Configurations =>
         [new("translations", text.Get(TranslationSettingsText.Title))];
@@ -282,7 +281,7 @@ public sealed class TranslationsPage : IPluginConfigurationCapability, IAIServic
         }));
     }
 
-    internal static TranslationBackend FromTarget(IAIService target) =>
+    internal static TranslationBackend FromTarget(IArtificialIntelligenceService target) =>
         new(TranslationBackend.AiPrefix + target.Id, target.Name,
             PackIconLucideKind.Bot, target.ProcessingDestination,
             SetupKey: IsUnknownDestination(target.ProcessingDestination)

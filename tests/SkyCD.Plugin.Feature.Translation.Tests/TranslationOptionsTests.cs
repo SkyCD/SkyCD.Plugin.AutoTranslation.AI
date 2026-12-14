@@ -97,8 +97,7 @@ public sealed class TranslationOptionsTests
 
     private static PageHost ShowPage(FakeAi ai, RecordingDialogApi dialogs)
     {
-        var page = new TranslationsPage { ShowResultDialogAsync = dialogs.ShowAsync };
-        page.InitializeAIServices(ai);
+        var page = new TranslationsPage(aiText: ai) { ShowResultDialogAsync = dialogs.ShowAsync };
         LocalizationService.Current.Register(TranslationSettingsText.Namespace, SettingsCatalogTests.RegisteredCatalog().GetCatalog);
         using var configuration = page.CreatePageAsync(new PluginConfigurationRequest
         {
@@ -141,7 +140,7 @@ public sealed class TranslationOptionsTests
 
         public int CallCount => Volatile.Read(ref callCount);
 
-        public IReadOnlyList<IAIService> AvailableAIServiceProviders => [new TestAIService("fake", "Fake target", "Local", AskAsync)];
+        public IReadOnlyList<IArtificialIntelligenceService> AvailableAIServiceProviders => [new TestAIService("fake", "Fake target", "Local", AskAsync)];
 
         private async Task<string> AskAsync(string input, string? instructions, CancellationToken cancellationToken)
         {

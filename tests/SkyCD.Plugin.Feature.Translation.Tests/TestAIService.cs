@@ -7,7 +7,7 @@ using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 namespace SkyCD.Plugin.Feature.Translation.Tests;
 
 internal sealed class TestAIService(string id, string name, string destination,
-    Func<string, string?, CancellationToken, Task<string>>? ask = null) : IAIService
+    Func<string, string?, CancellationToken, Task<string>>? ask = null) : IArtificialIntelligenceService
 {
     public string Id => id;
     public string Name => name;
