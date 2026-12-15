@@ -14,6 +14,9 @@ permissions:
 jobs:
   provider-packages:
     if: github.ref_type != 'tag'
+    permissions:
+      contents: write
+      packages: write
     strategy:
       fail-fast: false
       matrix:
