@@ -21,7 +21,7 @@ public sealed class TranslationProviderTests
     {
         using var client = new HttpClient();
         var aiText = new RecordingAiText();
-        var provider = new TranslationPlugin(client, aiText);
+        var provider = new TranslationTestClient(client, aiText);
         provider.ApplySettings(new Dictionary<string, string?> { ["backend"] = "ai:provider/model" });
 
         var result = await provider.TranslateAsync(["Story"], "lt", CancellationToken.None);
@@ -41,7 +41,7 @@ public sealed class TranslationProviderTests
     public async Task ProviderSendsPlainTextAsAnAuthenticatedPost(string backend, string endpoint)
     {
         using var client = new HttpClient(new TranslationHandler(backend, endpoint));
-        var provider = new TranslationPlugin(client);
+        var provider = new TranslationTestClient(client);
         provider.ApplySettings(new Dictionary<string, string?>
         {
             ["backend"] = backend,
@@ -74,7 +74,7 @@ public sealed class TranslationProviderTests
                 """[[["Istori","Story",null,null,10],["ja."," already",null,null,10]],null,"en"]"""));
         });
         using var client = new HttpClient(handler);
-        var provider = new TranslationPlugin(client);
+        var provider = new TranslationTestClient(client);
         provider.ApplySettings(new Dictionary<string, string?> { ["backend"] = "google-web" });
 
         var result = await provider.TranslateAsync(["Story"], "lt", CancellationToken.None);
@@ -92,7 +92,7 @@ public sealed class TranslationProviderTests
             return Task.FromResult(WebResponse($$"""[[["{{value}} (lt)","{{value}}"]]]"""));
         });
         using var client = new HttpClient(handler);
-        var provider = new TranslationPlugin(client);
+        var provider = new TranslationTestClient(client);
         provider.ApplySettings(new Dictionary<string, string?> { ["backend"] = "google-web" });
 
         var translated = await provider.TranslateAsync(["Story", "Cover"], "lt", CancellationToken.None);
@@ -112,7 +112,7 @@ public sealed class TranslationProviderTests
             _ => WebResponse("""[[["Istorija","Story"]]]""")
         }));
         using var client = new HttpClient(handler);
-        var provider = new TranslationPlugin(client);
+        var provider = new TranslationTestClient(client);
         provider.ApplySettings(new Dictionary<string, string?> { ["backend"] = "google-web" });
 
         var result = await provider.TranslateAsync(["Story"], "lt", CancellationToken.None);
@@ -127,7 +127,7 @@ public sealed class TranslationProviderTests
         using var handler = new WebEndpointHandler(_ =>
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.TooManyRequests)));
         using var client = new HttpClient(handler);
-        var provider = new TranslationPlugin(client);
+        var provider = new TranslationTestClient(client);
         provider.ApplySettings(new Dictionary<string, string?> { ["backend"] = "google-web" });
 
         var exception = await Assert.ThrowsAnyAsync<InvalidOperationException>(
@@ -145,7 +145,7 @@ public sealed class TranslationProviderTests
     {
         using var handler = new WebEndpointHandler(_ => Task.FromResult(WebResponse(response)));
         using var client = new HttpClient(handler);
-        var provider = new TranslationPlugin(client);
+        var provider = new TranslationTestClient(client);
         provider.ApplySettings(new Dictionary<string, string?> { ["backend"] = "google-web" });
 
         var exception = await Assert.ThrowsAnyAsync<InvalidOperationException>(
@@ -160,7 +160,7 @@ public sealed class TranslationProviderTests
         using var handler = new WebEndpointHandler(_ =>
             Task.FromException<HttpResponseMessage>(new HttpRequestException("The network is offline.")));
         using var client = new HttpClient(handler);
-        var provider = new TranslationPlugin(client);
+        var provider = new TranslationTestClient(client);
         provider.ApplySettings(new Dictionary<string, string?> { ["backend"] = "google-web" });
 
         var exception = await Assert.ThrowsAnyAsync<InvalidOperationException>(
@@ -183,7 +183,7 @@ public sealed class TranslationProviderTests
     public async Task ProviderRejectsBlankTranslationResults(string backend, string response)
     {
         using var client = new HttpClient(new FixedResponseHandler(response));
-        var provider = new TranslationPlugin(client);
+        var provider = new TranslationTestClient(client);
         provider.ApplySettings(new Dictionary<string, string?>
         {
             ["backend"] = backend,
@@ -200,7 +200,7 @@ public sealed class TranslationProviderTests
     public async Task MicrosoftProviderRejectsMissingTranslationEntry()
     {
         using var client = new HttpClient(new FixedResponseHandler("[{\"translations\":[]}]"));
-        var provider = new TranslationPlugin(client);
+        var provider = new TranslationTestClient(client);
         provider.ApplySettings(new Dictionary<string, string?>
         {
             ["backend"] = "azure",
@@ -222,7 +222,7 @@ public sealed class TranslationProviderTests
     {
         using var handler = new RequestLimitHandler(backend);
         using var client = new HttpClient(handler);
-        var provider = new TranslationPlugin(client);
+        var provider = new TranslationTestClient(client);
         provider.ApplySettings(new Dictionary<string, string?>
         {
             ["backend"] = backend,
@@ -244,7 +244,7 @@ public sealed class TranslationProviderTests
     {
         using var handler = new RequestLimitHandler(backend);
         using var client = new HttpClient(handler);
-        var provider = new TranslationPlugin(client);
+        var provider = new TranslationTestClient(client);
         provider.ApplySettings(new Dictionary<string, string?>
         {
             ["backend"] = backend,

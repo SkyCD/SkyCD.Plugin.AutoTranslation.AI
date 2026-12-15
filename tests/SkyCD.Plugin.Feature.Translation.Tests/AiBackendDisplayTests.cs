@@ -4,7 +4,6 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using SkyCD.Plugin.Feature.Translation.Configuration;
-using SkyCD.Plugin.Feature.Translation.Provisioning;
 using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 using SkyCD.UI.Localization;
 using Xunit;

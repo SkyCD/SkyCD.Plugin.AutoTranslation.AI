@@ -11,27 +11,26 @@ using SkyCD.UI.Localization;
 
 namespace SkyCD.Plugin.Feature.Translation.Configuration;
 
-public sealed class TranslationsPage : IPluginConfigurationCapability
+internal sealed class TranslationsPage
 {
-    private readonly ITranslationProvider text;
+    private readonly Func<string, string> getText;
     private readonly IArtifactIntelligentService? aiText;
 
     internal Func<string, string, QuestionButtons, Task>? ShowResultDialogAsync { get; init; }
 
-    public TranslationsPage(ITranslationProvider? translations = null,
-        ITranslationRegistry? registry = null, IArtifactIntelligentService? aiText = null)
+    public TranslationsPage(ITranslationService? registry = null, IArtifactIntelligentService? aiText = null)
     {
-        text = translations ?? new ScopedTranslationProvider(TranslationSettingsText.Text);
+        getText = registry is null ? key => TranslationSettingsText.Text.Get(key) : registry.Get;
         registry?.RegisterCatalog(TranslationSettingsText.Catalogs);
         this.aiText = aiText;
     }
 
     public IReadOnlyList<PluginConfigurationDescriptor> Configurations =>
-        [new("translations", text.Get(TranslationSettingsText.Title))];
+        [new("translations", getText(TranslationSettingsText.Title))];
 
     public Task<PluginConfigurationPage> CreatePageAsync(PluginConfigurationRequest request,
         CancellationToken cancellationToken = default) =>
-        new TranslationSettingsEditor(text, aiText) { ShowResultDialogAsync = ShowResultDialogAsync }
+        new TranslationSettingsEditor(getText, aiText) { ShowResultDialogAsync = ShowResultDialogAsync }
             .CreatePageAsync(request.CurrentSettings, cancellationToken);
 
     internal static TranslationBackend FromTarget(IArtificialIntelligenceService target) =>

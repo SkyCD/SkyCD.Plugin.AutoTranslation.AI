@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using SkyCD.Plugin.Feature.Translation.Configuration;
-using SkyCD.Plugin.Feature.Translation.Provisioning;
 using SkyCD.UI.Localization;
 using Xunit;
 

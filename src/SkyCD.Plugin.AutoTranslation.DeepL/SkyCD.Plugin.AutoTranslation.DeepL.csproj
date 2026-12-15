@@ -2,7 +2,7 @@
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <Nullable>enable</Nullable>
-        <Version>0.1.0</Version>
+        <Version>0.4.0</Version>
         <AssemblyTitle>DeepL</AssemblyTitle>
         <Description>Provides automatic translation through DeepL.</Description>
     </PropertyGroup>

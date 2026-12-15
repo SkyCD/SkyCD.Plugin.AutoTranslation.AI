@@ -43,9 +43,9 @@ public sealed class DeepLTranslationBatchingTests
         Assert.Empty(handler.BatchCounts);
     }
 
-    private static TranslationPlugin CreatePlugin(HttpClient client, string backend)
+    private static TranslationTestClient CreatePlugin(HttpClient client, string backend)
     {
-        var plugin = new TranslationPlugin(client);
+        var plugin = new TranslationTestClient(client);
         plugin.ApplySettings(new Dictionary<string, string?> { ["backend"] = backend, [$"{backend}.apiKey"] = "test-key" });
         return plugin;
     }

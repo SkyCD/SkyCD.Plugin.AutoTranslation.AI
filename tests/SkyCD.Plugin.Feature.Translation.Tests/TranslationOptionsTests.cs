@@ -15,7 +15,6 @@ using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Ui;
 using SkyCD.SDK.Localization;
-using SkyCD.Plugin.Feature.Translation.Provisioning;
 using SkyCD.UI.Localization;
 using Xunit;
 using SkyCD.SDK.Services;

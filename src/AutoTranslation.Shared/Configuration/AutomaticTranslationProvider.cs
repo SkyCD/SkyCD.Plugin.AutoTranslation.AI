@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -25,7 +26,7 @@ internal abstract class AutomaticTranslationProvider : IAutomaticTranslatorCapab
     {
         this.translations = translations;
         translations.RegisterCatalog(TranslationSettingsText.Catalogs);
-        editor = new TranslationSettingsEditor(translations);
+        editor = new TranslationSettingsEditor(translations.Get);
         Name = name;
         Icon = LoadIcon(brand);
         backends = methodIds.Select(id => TranslationBackend.All.Single(backend => backend.Id == id)).ToArray();

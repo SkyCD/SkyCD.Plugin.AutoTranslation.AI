@@ -13,7 +13,6 @@
         <PackageReference Include="Avalonia.Headless.XUnit" Version="12.1.6" />
         <PackageReference Include="Avalonia.Themes.Simple" Version="12.1.6" />
         <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
-        <PackageReference Include="SkyCD.Plugin.Feature.Translation.Contracts" Version="[0.2.0]" />
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" />
     </ItemGroup>
     <ItemGroup>
@@ -22,6 +21,6 @@
         <ProjectReference Include="../../src/SkyCD.Plugin.AutoTranslation.DeepL/SkyCD.Plugin.AutoTranslation.DeepL.csproj" Aliases="DeepLProvider" />
         <ProjectReference Include="../../src/SkyCD.Plugin.AutoTranslation.Microsoft/SkyCD.Plugin.AutoTranslation.Microsoft.csproj" Aliases="MicrosoftProvider" />
         <ProjectReference Include="$(SkyCDHostRoot)/src/SkyCD.UI/SkyCD.UI.csproj" />
-        <PackageReference Include="SkyCD.UI.Localization" Version="[0.1.0-alpha.4]" />
+        <PackageReference Include="SkyCD.UI.Localization" Version="[0.1.0-alpha.5]" />
     </ItemGroup>
 </Project>

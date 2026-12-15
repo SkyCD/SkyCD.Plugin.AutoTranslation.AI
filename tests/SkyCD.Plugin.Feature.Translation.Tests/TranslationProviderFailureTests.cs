@@ -64,9 +64,9 @@ public sealed class TranslationProviderFailureTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => translation);
     }
 
-    private static TranslationPlugin CreatePlugin(HttpClient client, string backend)
+    private static TranslationTestClient CreatePlugin(HttpClient client, string backend)
     {
-        var plugin = new TranslationPlugin(client);
+        var plugin = new TranslationTestClient(client);
         plugin.ApplySettings(new Dictionary<string, string?>
         {
             ["backend"] = backend,

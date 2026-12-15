@@ -21,7 +21,7 @@ using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Feature.Translation.Configuration;
 
-internal sealed class TranslationSettingsEditor(ITranslationProvider text, IArtifactIntelligentService? aiText = null)
+internal sealed class TranslationSettingsEditor(Func<string, string> getText, IArtifactIntelligentService? aiText = null)
 {
     internal Func<string, string, QuestionButtons, Task>? ShowResultDialogAsync { get; init; }
 
@@ -55,7 +55,7 @@ internal sealed class TranslationSettingsEditor(ITranslationProvider text, IArti
             panel.ProviderLabel.IsVisible = showPicker;
             if (methods is not null)
             {
-                panel.ProviderLabel.Text = text.Get(TranslationSettingsText.Method);
+                panel.ProviderLabel.Text = getText(TranslationSettingsText.Method);
             }
 
             var picker = panel.ProviderPicker;
@@ -136,8 +136,8 @@ internal sealed class TranslationSettingsEditor(ITranslationProvider text, IArti
 
                 try
                 {
-                    var title = text.Get(TranslationSettingsText.TestResultTitle);
-                    var message = text.Get(resultKey);
+                    var title = getText(TranslationSettingsText.TestResultTitle);
+                    var message = getText(resultKey);
                     if (ShowResultDialogAsync is { } showResult)
                     {
                         await showResult(title, message, QuestionButtons.Ok);
