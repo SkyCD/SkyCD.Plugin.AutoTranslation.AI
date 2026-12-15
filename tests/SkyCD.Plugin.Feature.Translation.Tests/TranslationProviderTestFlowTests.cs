@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.Translation.Configuration;
 using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 using Xunit;
+using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Feature.Translation.Tests;
 
@@ -158,13 +159,21 @@ public sealed class TranslationProviderTestFlowTests
         }
     }
 
-    private sealed class RecordingAi : IArtifactIntelligentServicesProvider
+    private sealed class RecordingAi : IArtifactIntelligentService
     {
         public TestAIRequest? Request { get; private set; }
 
-        public IReadOnlyList<IArtificialIntelligenceService> AvailableAIServiceProviders => [new TestAIService("plugin/model", "Test model", "Local", AskAsync)];
+        public IReadOnlyDictionary<string, IArtificialIntelligenceService> AvailableServices =>
+            new Dictionary<string, IArtificialIntelligenceService> { ["plugin/model"] = new TestAIService("plugin/model", "Test model", "Local", GenerateAsync) };
 
-        private Task<string> AskAsync(string input, string? instructions, CancellationToken cancellationToken)
+        public async Task<AIResponse> AskAsync(string aiServiceId, string text, string? instructions = null,
+            AttachedFile[]? files = null, CancellationToken cancellationToken = default)
+        {
+            Assert.Equal("plugin/model", aiServiceId);
+            return new AIResponse(await GenerateAsync(text, instructions, cancellationToken));
+        }
+
+        private Task<string> GenerateAsync(string input, string? instructions, CancellationToken cancellationToken)
         {
             Request = new TestAIRequest("plugin/model", instructions, input);
             return Task.FromResult("Hallo Welt");

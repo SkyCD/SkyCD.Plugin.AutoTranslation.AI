@@ -1,19 +1,19 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.Translation.Exceptions;
 using SkyCD.SDK.Capabilities.ArtificialIntelligence;
+using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Feature.Translation.Configuration;
 
 internal static class TranslationProviderTest
 {
     public static async Task<string> RunAsync(IReadOnlyDictionary<string, string?> settings,
-        IArtifactIntelligentServicesProvider? aiText, CancellationToken cancellationToken, HttpClient? client = null)
+        IArtifactIntelligentService? aiText, CancellationToken cancellationToken, HttpClient? client = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var backend = TranslationBackend.FromSettings(settings);
@@ -32,13 +32,6 @@ internal static class TranslationProviderTest
             {
                 var translator = client is null ? new TranslationPlugin(aiText) : new TranslationPlugin(client, aiText);
                 translator.ApplySettings(settings);
-                if (backend.Id.StartsWith(TranslationBackend.AiPrefix, StringComparison.Ordinal))
-                {
-                    var targetId = backend.Id[TranslationBackend.AiPrefix.Length..];
-                    if (aiText is null || !aiText.AvailableAIServiceProviders.Any(target => target.Id == targetId))
-                        return TranslationSettingsText.TestUnavailable;
-                }
-
                 testToken.ThrowIfCancellationRequested();
                 await translator.TranslateAsync(["Hello world"], "de", testToken).ConfigureAwait(false);
                 return TranslationSettingsText.TestSucceeded;

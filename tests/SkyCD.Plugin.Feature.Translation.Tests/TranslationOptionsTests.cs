@@ -18,6 +18,7 @@ using SkyCD.SDK.Localization;
 using SkyCD.Plugin.Feature.Translation.Provisioning;
 using SkyCD.UI.Localization;
 using Xunit;
+using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Feature.Translation.Tests;
 
@@ -134,15 +135,23 @@ public sealed class TranslationOptionsTests
         Dispatcher.UIThread.RunJobs();
     }
 
-    private sealed class FakeAi(Func<CancellationToken, Task<string>> generate) : IArtifactIntelligentServicesProvider
+    private sealed class FakeAi(Func<CancellationToken, Task<string>> generate) : IArtifactIntelligentService
     {
         private int callCount;
 
         public int CallCount => Volatile.Read(ref callCount);
 
-        public IReadOnlyList<IArtificialIntelligenceService> AvailableAIServiceProviders => [new TestAIService("fake", "Fake target", "Local", AskAsync)];
+        public IReadOnlyDictionary<string, IArtificialIntelligenceService> AvailableServices =>
+            new Dictionary<string, IArtificialIntelligenceService> { ["fake"] = new TestAIService("fake", "Fake target", "Local", GenerateAsync) };
 
-        private async Task<string> AskAsync(string input, string? instructions, CancellationToken cancellationToken)
+        public async Task<AIResponse> AskAsync(string aiServiceId, string text, string? instructions = null,
+            AttachedFile[]? files = null, CancellationToken cancellationToken = default)
+        {
+            Assert.Equal("fake", aiServiceId);
+            return new AIResponse(await GenerateAsync(text, instructions, cancellationToken));
+        }
+
+        private async Task<string> GenerateAsync(string input, string? instructions, CancellationToken cancellationToken)
         {
             Interlocked.Increment(ref callCount);
             return await generate(cancellationToken);
