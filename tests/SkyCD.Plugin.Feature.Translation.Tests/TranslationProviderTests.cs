@@ -8,6 +8,8 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.Translation;
+using SkyCD.Plugin.Feature.Translation.Configuration;
+using SkyCD.Plugin.Feature.Translation.Translation;
 using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 using Xunit;
 using SkyCD.SDK.Services;
@@ -38,18 +40,19 @@ public sealed class TranslationProviderTests
     [InlineData("deepl-free", "https://api-free.deepl.com/v2/translate")]
     [InlineData("deepl-pro", "https://api.deepl.com/v2/translate")]
     [InlineData("azure", "https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to=lt")]
-    public async Task ProviderSendsPlainTextAsAnAuthenticatedPost(string backend, string endpoint)
+    public async Task ExplicitMethodUsesItsSavedCredentials(string backend, string endpoint)
     {
         using var client = new HttpClient(new TranslationHandler(backend, endpoint));
-        var provider = new TranslationTestClient(client);
-        provider.ApplySettings(new Dictionary<string, string?>
+        var settings = new Dictionary<string, string?>
         {
-            ["backend"] = backend,
+            ["backend"] = "google-web",
             [$"{backend}.apiKey"] = "test-key",
             ["azure.region"] = "westeurope"
-        });
+        };
+        var method = TranslationBackend.All.Single(candidate => candidate.Id == backend);
 
-        var result = await provider.TranslateAsync(["Story"], "lt", CancellationToken.None);
+        var result = await new TranslationClient(httpClient: client).TranslateAsync(
+            settings, ["Story"], null, "lt", CancellationToken.None, method);
 
         Assert.Equal("Istorija", Assert.Single(result));
     }

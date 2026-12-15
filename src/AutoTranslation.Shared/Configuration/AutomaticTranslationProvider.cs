@@ -14,12 +14,15 @@ using SkyCD.SDK.Localization;
 
 namespace SkyCD.Plugin.AutoTranslation.Configuration;
 
-internal abstract class AutomaticTranslationProvider : IAutomaticTranslatorCapability, IPluginConfigurationCapability
+internal abstract class AutomaticTranslationProvider : IAutomaticTranslatorCapability, IPluginConfigurationCapability,
+    IPluginSettingsConsumer
 {
     private readonly ITranslationService translations;
     private readonly TranslationSettingsEditor editor;
     private readonly TranslationClient client = new();
     private readonly IReadOnlyList<TranslationBackend> backends;
+    private volatile IReadOnlyDictionary<string, string?> settings =
+        new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
 
     protected AutomaticTranslationProvider(ITranslationService translations, string name, string brand,
         params string[] methodIds)
@@ -37,10 +40,16 @@ internal abstract class AutomaticTranslationProvider : IAutomaticTranslatorCapab
     public byte[] Icon { get; }
     public IReadOnlyList<AutomaticTranslationMethod> Methods { get; }
 
-    public IReadOnlyList<string> GetConfiguredMethodIds(IReadOnlyDictionary<string, string?> settings) =>
-        backends.Where(backend => backend.ApiKeySetting is not { } key ||
-                !string.IsNullOrWhiteSpace(settings.GetValueOrDefault(key)))
+    public void ApplySettings(IReadOnlyDictionary<string, string?> settings) =>
+        this.settings = new Dictionary<string, string?>(settings, StringComparer.OrdinalIgnoreCase);
+
+    public IReadOnlyList<string> GetConfiguredMethodIds()
+    {
+        var current = settings;
+        return backends.Where(backend => backend.ApiKeySetting is not { } key ||
+                !string.IsNullOrWhiteSpace(current.GetValueOrDefault(key)))
             .Select(backend => backend.Id).ToArray();
+    }
 
     public IReadOnlyList<PluginConfigurationDescriptor> Configurations
     {
@@ -56,15 +65,11 @@ internal abstract class AutomaticTranslationProvider : IAutomaticTranslatorCapab
         CancellationToken cancellationToken = default) =>
         editor.CreatePageAsync(request.CurrentSettings, cancellationToken, backends);
 
-    public async Task<string> TranslateAsync(string methodId, IReadOnlyDictionary<string, string?> settings,
-        string text, string? langFrom, string langTo, CancellationToken cancellationToken = default)
+    public async Task<string> TranslateAsync(string methodId, string text, string? langFrom, string langTo,
+        CancellationToken cancellationToken = default)
     {
         var backend = GetBackend(methodId);
-        var scopedSettings = new Dictionary<string, string?>(settings, StringComparer.OrdinalIgnoreCase)
-        {
-            [TranslationBackend.Setting] = backend.Id
-        };
-        var results = await client.TranslateAsync(scopedSettings, [text], langFrom, langTo, cancellationToken)
+        var results = await client.TranslateAsync(settings, [text], langFrom, langTo, cancellationToken, backend)
             .ConfigureAwait(false);
         return results[0];
     }

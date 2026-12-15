@@ -33,14 +33,15 @@ internal sealed class TranslationClient(IArtifactIntelligentService? aiText = nu
     private readonly HttpClient client = httpClient ?? Client;
 
     public async Task<IReadOnlyList<string>> TranslateAsync(IReadOnlyDictionary<string, string?> current,
-        IReadOnlyList<string> values, string? sourceLanguage, string language, CancellationToken cancellationToken)
+        IReadOnlyList<string> values, string? sourceLanguage, string language, CancellationToken cancellationToken,
+        TranslationBackend? backend = null)
     {
         if (values.Count == 0)
         {
             return [];
         }
 
-        var selected = TranslationBackend.FromSettings(current);
+        var selected = backend ?? TranslationBackend.FromSettings(current);
         if (selected.Id.StartsWith(TranslationBackend.AiPrefix, StringComparison.Ordinal))
         {
             return await TranslateWithAiAsync(selected.Id[TranslationBackend.AiPrefix.Length..], values, language,

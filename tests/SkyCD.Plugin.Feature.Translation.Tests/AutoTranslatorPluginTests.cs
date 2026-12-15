@@ -27,6 +27,7 @@ public sealed class AutoTranslatorPluginTests
             type => !type.IsAbstract && typeof(IAutomaticTranslatorCapability).IsAssignableFrom(type));
         var translations = new TestTranslations();
         var translator = (IAutomaticTranslatorCapability)Activator.CreateInstance(capability, translations)!;
+        var settingsConsumer = Assert.IsAssignableFrom<IPluginSettingsConsumer>(translator);
         var options = Assert.IsAssignableFrom<IPluginConfigurationCapability>(translator);
         var page = Assert.Single(options.Configurations);
 
@@ -41,7 +42,7 @@ public sealed class AutoTranslatorPluginTests
             ["backend"] = methodIds[^1],
             [$"{methodIds[0]}.apiKey"] = "test-key"
         };
-        Assert.Contains(methodIds[0], translator.GetConfiguredMethodIds(settings));
+        Assert.DoesNotContain(methodIds[0], translator.GetConfiguredMethodIds());
         using var draft = await options.CreatePageAsync(new PluginConfigurationRequest
         {
             ConfigurationId = page.ConfigurationId,
@@ -53,6 +54,13 @@ public sealed class AutoTranslatorPluginTests
         Assert.True(accepted.Success);
         Assert.Equal(methodIds[^1], accepted.Settings["backend"]);
         Assert.Equal("test-key", accepted.Settings[$"{methodIds[0]}.apiKey"]);
+        Assert.DoesNotContain(methodIds[0], translator.GetConfiguredMethodIds());
+
+        settingsConsumer.ApplySettings(accepted.Settings);
+        Assert.Contains(methodIds[0], translator.GetConfiguredMethodIds());
+
+        settingsConsumer.ApplySettings(new Dictionary<string, string?>());
+        Assert.DoesNotContain(methodIds[0], translator.GetConfiguredMethodIds());
     }
 
     private sealed class TestTranslations : ITranslationService
