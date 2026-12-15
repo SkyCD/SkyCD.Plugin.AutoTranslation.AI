@@ -36,7 +36,11 @@ public sealed class AutoTranslatorPluginTests
         Assert.NotEmpty(translator.Icon);
         Assert.NotNull(translations.Catalog?.GetCatalog("en"));
 
-        Dictionary<string, string?> settings = new() { [$"{methodIds[0]}.apiKey"] = "test-key" };
+        Dictionary<string, string?> settings = new()
+        {
+            ["backend"] = methodIds[^1],
+            [$"{methodIds[0]}.apiKey"] = "test-key"
+        };
         Assert.Contains(methodIds[0], translator.GetConfiguredMethodIds(settings));
         using var draft = await options.CreatePageAsync(new PluginConfigurationRequest
         {
@@ -45,11 +49,10 @@ public sealed class AutoTranslatorPluginTests
         });
         Assert.IsAssignableFrom<Control>(draft.Content);
 
-        using var fields = await translator.GetFormFieldsAsync(methodIds[0], settings);
-        Assert.IsAssignableFrom<Control>(fields?.Content);
-        var accepted = await fields!.AcceptAsync();
+        var accepted = await draft.AcceptAsync();
         Assert.True(accepted.Success);
-        Assert.Equal(methodIds[0], accepted.Settings["backend"]);
+        Assert.Equal(methodIds[^1], accepted.Settings["backend"]);
+        Assert.Equal("test-key", accepted.Settings[$"{methodIds[0]}.apiKey"]);
     }
 
     private sealed class TestTranslations : ITranslationService

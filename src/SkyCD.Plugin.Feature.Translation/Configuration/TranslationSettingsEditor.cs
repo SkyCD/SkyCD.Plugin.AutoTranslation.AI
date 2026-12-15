@@ -26,8 +26,7 @@ internal sealed class TranslationSettingsEditor(Func<string, string> getText, IA
     internal Func<string, string, QuestionButtons, Task>? ShowResultDialogAsync { get; init; }
 
     public Task<PluginConfigurationPage> CreatePageAsync(IReadOnlyDictionary<string, string?> currentSettings,
-        CancellationToken cancellationToken, IReadOnlyList<TranslationBackend>? methods = null,
-        bool showPicker = true)
+        CancellationToken cancellationToken, IReadOnlyList<TranslationBackend>? methods = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var settings = new Dictionary<string, string?>(currentSettings, StringComparer.OrdinalIgnoreCase);
@@ -52,7 +51,6 @@ internal sealed class TranslationSettingsEditor(Func<string, string> getText, IA
             }
 
             var panel = new TranslationSettingsView();
-            panel.ProviderLabel.IsVisible = showPicker;
             if (methods is not null)
             {
                 panel.ProviderLabel.Text = getText(TranslationSettingsText.Method);

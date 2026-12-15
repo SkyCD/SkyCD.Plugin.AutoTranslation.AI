@@ -17,7 +17,7 @@
             </Arc.RenderTransform>
         </Arc>
     </StackPanel.Resources>
-    <StackPanel Spacing="{DynamicResource SkySpaceXxs}" IsVisible="{Binding #ProviderLabel.IsVisible}">
+    <StackPanel Spacing="{DynamicResource SkySpaceXxs}">
         <TextBlock x:Name="ProviderLabel"
                    Text="{i18n:Translate {x:Static config:TranslationSettingsText.Provider}, Namespace={x:Static config:TranslationSettingsText.Namespace}}" />
         <ComboBox x:Name="ProviderPicker" AutomationProperties.LabeledBy="{Binding #ProviderLabel}">

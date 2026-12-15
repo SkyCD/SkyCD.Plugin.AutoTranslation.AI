@@ -56,11 +56,6 @@ internal abstract class AutomaticTranslationProvider : IAutomaticTranslatorCapab
         CancellationToken cancellationToken = default) =>
         editor.CreatePageAsync(request.CurrentSettings, cancellationToken, backends);
 
-    public async Task<PluginConfigurationPage?> GetFormFieldsAsync(string methodId,
-        IReadOnlyDictionary<string, string?> settings, CancellationToken cancellationToken = default) =>
-        await editor.CreatePageAsync(settings, cancellationToken, [GetBackend(methodId)], showPicker: false)
-            .ConfigureAwait(false);
-
     public async Task<string> TranslateAsync(string methodId, IReadOnlyDictionary<string, string?> settings,
         string text, string? langFrom, string langTo, CancellationToken cancellationToken = default)
     {
