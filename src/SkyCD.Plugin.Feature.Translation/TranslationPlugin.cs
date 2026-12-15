@@ -19,6 +19,7 @@ using SkyCD.Plugin.Feature.Translation.Provisioning;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 using LegacyTranslator = LegacyTranslationContracts::SkyCD.Plugin.Feature.Translation.Contracts.ITranslator;
+using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Feature.Translation;
 
@@ -36,11 +37,11 @@ public sealed class TranslationPlugin : IPluginSettingsConsumer, ITranslator, Le
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromSeconds(20) };
     private readonly HttpClient client;
     private volatile IReadOnlyDictionary<string, string?> settings = new Dictionary<string, string?>();
-    private readonly IArtifactIntelligentServicesProvider? aiText;
+    private readonly IArtifactIntelligentService? aiText;
 
-    public TranslationPlugin(IArtifactIntelligentServicesProvider? aiText = null) : this(Client, aiText) { }
+    public TranslationPlugin(IArtifactIntelligentService? aiText = null) : this(Client, aiText) { }
 
-    internal TranslationPlugin(HttpClient client, IArtifactIntelligentServicesProvider? aiText = null)
+    internal TranslationPlugin(HttpClient client, IArtifactIntelligentService? aiText = null)
     {
         this.client = client;
         this.aiText = aiText;
@@ -155,13 +156,13 @@ public sealed class TranslationPlugin : IPluginSettingsConsumer, ITranslator, Le
     private async Task<IReadOnlyList<string>> TranslateWithAiAsync(string targetId, IReadOnlyList<string> values,
         string language, CancellationToken cancellationToken)
     {
-        var service = aiText?.AvailableAIServiceProviders.FirstOrDefault(candidate => candidate.Id == targetId) ?? throw new AiTargetUnavailableException();
+        var service = aiText ?? throw new AiTargetUnavailableException();
         var targetLanguage = CultureInfo.GetCultureInfo(language).EnglishName;
         var instructions = $"Translate the supplied plain text to {targetLanguage}. Return only the translation.";
         var translated = new List<string>(values.Count);
         foreach (var value in values)
         {
-            var result = (await service.AskAsync(value, instructions, cancellationToken: cancellationToken).ConfigureAwait(false)).Text;
+            var result = (await service.AskAsync(targetId, value, instructions, cancellationToken: cancellationToken).ConfigureAwait(false)).Text;
             if (string.IsNullOrWhiteSpace(result))
             {
                 throw new AiEmptyResultException();

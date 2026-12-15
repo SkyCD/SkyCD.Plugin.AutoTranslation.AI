@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.Translation;
 using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 using Xunit;
+using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Feature.Translation.Tests;
 
@@ -257,13 +258,21 @@ public sealed class TranslationProviderTests
         Assert.Equal(0, handler.RequestCount);
     }
 
-    private sealed class RecordingAiText : IArtifactIntelligentServicesProvider
+    private sealed class RecordingAiText : IArtifactIntelligentService
     {
         public List<TestAIRequest> Requests { get; } = [];
 
-        public IReadOnlyList<IArtificialIntelligenceService> AvailableAIServiceProviders => [new TestAIService("provider/model", "Test model", "Local", AskAsync)];
+        public IReadOnlyDictionary<string, IArtificialIntelligenceService> AvailableServices =>
+            new Dictionary<string, IArtificialIntelligenceService> { ["provider/model"] = new TestAIService("provider/model", "Test model", "Local", GenerateAsync) };
 
-        private Task<string> AskAsync(string input, string? instructions, CancellationToken cancellationToken)
+        public async Task<AIResponse> AskAsync(string aiServiceId, string text, string? instructions = null,
+            AttachedFile[]? files = null, CancellationToken cancellationToken = default)
+        {
+            Assert.Equal("provider/model", aiServiceId);
+            return new AIResponse(await GenerateAsync(text, instructions, cancellationToken));
+        }
+
+        private Task<string> GenerateAsync(string input, string? instructions, CancellationToken cancellationToken)
         {
             Requests.Add(new TestAIRequest("provider/model", instructions, input));
             return Task.FromResult("Istorija");

@@ -17,6 +17,7 @@ using SkyCD.SDK.Capabilities.Ui;
 using SkyCD.SDK.Localization;
 using SkyCD.UI.Localization;
 using SkyCD.UI.Dialogs;
+using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Feature.Translation.Configuration;
 
@@ -26,7 +27,7 @@ public sealed class TranslationsPage : IPluginConfigurationCapability
     internal Func<string, string, QuestionButtons, Task>? ShowResultDialogAsync { get; init; }
 
     public TranslationsPage(ITranslationProvider? translations = null,
-        ITranslationRegistry? registry = null, IArtifactIntelligentServicesProvider? aiText = null)
+        ITranslationRegistry? registry = null, IArtifactIntelligentService? aiText = null)
     {
         text = translations ?? new ScopedTranslationProvider(TranslationSettingsText.Text);
         registry?.RegisterCatalog(Catalogs);
@@ -34,7 +35,7 @@ public sealed class TranslationsPage : IPluginConfigurationCapability
     }
 
 
-    private readonly IArtifactIntelligentServicesProvider? aiText;
+    private readonly IArtifactIntelligentService? aiText;
 
     public IReadOnlyList<PluginConfigurationDescriptor> Configurations =>
         [new("translations", text.Get(TranslationSettingsText.Title))];
@@ -52,7 +53,7 @@ public sealed class TranslationsPage : IPluginConfigurationCapability
         return Task.FromResult(new PluginConfigurationPage(() =>
         {
             var backends = TranslationBackend.All.Concat(
-                (aiText?.AvailableAIServiceProviders ?? []).Select(FromTarget)).ToList();
+                (aiText?.AvailableServices.Values ?? []).Select(FromTarget)).ToList();
             var available = backends.Find(backend => backend.Id == selected.Id);
             if (available is null)
             {
