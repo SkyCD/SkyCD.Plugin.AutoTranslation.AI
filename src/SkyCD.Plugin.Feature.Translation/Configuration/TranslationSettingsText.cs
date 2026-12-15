@@ -1,4 +1,3 @@
-using SkyCD.Plugin.Feature.Translation.Provisioning;
 using SkyCD.SDK.Localization;
 using SkyCD.UI.Localization;
 
@@ -8,12 +7,16 @@ public static class TranslationSettingsText
 {
     /// <summary>Translation namespace for this plugin, derived like the host registry derives it.</summary>
     public static readonly string Namespace = TranslationNamespace.FromAssemblyName(
-        typeof(TranslationSettingsText).Assembly.GetName().Name, ITranslator.ProviderId);
+        typeof(TranslationSettingsText).Assembly.GetName().Name, "skycd.translation");
 
     /// <summary>Short-key lookups in <see cref="Namespace"/>.</summary>
     internal static readonly ILocalizationScope Text = LocalizationService.Current.ForNamespace(Namespace);
 
+    internal static readonly EmbeddedTranslationCatalog Catalogs =
+        new(typeof(TranslationSettingsText).Assembly, "SkyCD.Plugin.Feature.Translation.Translations.");
+
     public const string Title = "window.options.title";
+    public const string Method = "window.options.method";
     public const string Provider = "window.options.provider";
     public const string ApiKey = "window.options.api_key";
     public const string Region = "window.options.region";

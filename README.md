@@ -5,6 +5,23 @@ descriptions, and the plugin contributes the **Translations** page to **Options 
 
 Install **Translation** from **Options → Plugins → Browse** and restart SkyCD.
 
+## Automatic translator packages
+
+The provider projects build independently. Each provider contributes its own page under **Options → Auto Translators**.
+
+| Package | Methods |
+| --- | --- |
+| `SkyCD.Plugin.AutoTranslation.Google` | Google Cloud Translation and the unofficial keyless Google Translate endpoint |
+| `SkyCD.Plugin.AutoTranslation.DeepL` | DeepL API Free and Pro |
+| `SkyCD.Plugin.AutoTranslation.Microsoft` | Microsoft Translator |
+
+From a checkout with the matching SkyCD host and SDK package available, build a provider package with
+`dotnet pack src/SkyCD.Plugin.AutoTranslation.Google -c Release`. Substitute the desired provider project name.
+
+Translation consumers choose a configured method in their own Options page. Thinking-capable AI models
+come from the host's configured AI services. The legacy Translation package remains available for older
+consumers and existing settings.
+
 ## Build
 
 The plugin uses the host-supplied `SkyCD.UI` assembly, so a SkyCD checkout must be available

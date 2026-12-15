@@ -45,9 +45,9 @@
       },
       "SkyCD.SDK": {
         "type": "Direct",
-        "requested": "[3.0.0-alpha.77, 3.0.0-alpha.77]",
-        "resolved": "3.0.0-alpha.77",
-        "contentHash": "VCWmaJEGmsBDin7ktAAHXjCwtcbLKTjvXn3v2O7DtPxUffBT61eIV3ycbCVCv9FH7ppxTD0daJV+zD7JLOY9og=="
+        "requested": "[3.0.0-alpha.79, 3.0.0-alpha.79]",
+        "resolved": "3.0.0-alpha.79",
+        "contentHash": "3q8y0PFd813DBFME7fIuMcRAH3x9bvWLymht9W3oMCGh5vOULDsrOh5pWL0ekptzicztODRet+2atikvZiHuBQ=="
       },
       "SkyCD.UI.Localization": {
         "type": "Direct",
@@ -946,6 +946,33 @@
         "type": "Transitive",
         "resolved": "2.6.0",
         "contentHash": "XE8a+11nZg0LRaf+RGABEWaHIf8yGd5w8v/Ra1iWxMBmAVzwuKbW7G21mS0U7w7sh1lYcgckInWGgnz4qyET8A=="
+      },
+      "skycd.plugin.autotranslation.deepl": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia": "[12.1.6, )",
+          "IconPacks.Avalonia": "[2.0.0, )",
+          "IconPacks.Avalonia.Lucide": "[2.0.0, )",
+          "SkyCD.Resource.Icons.Lobe": "[6.21.0, )"
+        }
+      },
+      "skycd.plugin.autotranslation.google": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia": "[12.1.6, )",
+          "IconPacks.Avalonia": "[2.0.0, )",
+          "IconPacks.Avalonia.Lucide": "[2.0.0, )",
+          "SkyCD.Resource.Icons.Lobe": "[6.21.0, )"
+        }
+      },
+      "skycd.plugin.autotranslation.microsoft": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia": "[12.1.6, )",
+          "IconPacks.Avalonia": "[2.0.0, )",
+          "IconPacks.Avalonia.Lucide": "[2.0.0, )",
+          "SkyCD.Resource.Icons.Lobe": "[6.21.0, )"
+        }
       },
       "skycd.plugin.feature.translation": {
         "type": "Project",

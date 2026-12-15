@@ -1,5 +1,7 @@
 window:
   options:
+    method: Method
+    auto_translators: Auto Translators
     title: Translations
     provider: Provider
     api_key: API key

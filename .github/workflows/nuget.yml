@@ -28,6 +28,16 @@ jobs:
       version: ${{ inputs.version || '' }}
       skycd-ref: main
 
+  provider-packages:
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [Google, DeepL, Microsoft]
+    uses: SkyCD/SkyCD/.github/workflows/plugin-release.yml@main
+    with:
+      package-id: SkyCD.Plugin.AutoTranslation.${{ matrix.provider }}
+      skycd-ref: main
+
   pack:
     needs: release
     runs-on: ubuntu-latest

@@ -1,0 +1,31 @@
+<Project>
+    <PropertyGroup>
+        <LegacySource>$(MSBuildThisFileDirectory)../SkyCD.Plugin.Feature.Translation</LegacySource>
+        <Company>SkyCD</Company>
+        <Authors>SkyCD</Authors>
+        <PackageLicenseExpression>BSD-2-Clause</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <RepositoryUrl>https://github.com/SkyCD/SkyCD.Plugin.Feature.Translation</RepositoryUrl>
+        <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
+        <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+        <NoWarn>$(NoWarn);NU5128</NoWarn>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" PrivateAssets="all" />
+        <PackageReference Include="Avalonia" Version="12.1.6" />
+        <PackageReference Include="IconPacks.Avalonia" Version="2.0.0" />
+        <PackageReference Include="IconPacks.Avalonia.Lucide" Version="2.0.0" />
+        <PackageReference Include="SkyCD.Resource.Icons.Lobe" Version="6.21.0" />
+        <PackageReference Include="SkyCD.UI.Components" Version="[0.1.0-alpha.12]" PrivateAssets="all" />
+        <PackageReference Include="SkyCD.UI.Localization" Version="[0.1.0-alpha.4]" PrivateAssets="all" />
+        <ProjectReference Include="$(SkyCDHostRoot)/src/SkyCD.UI/SkyCD.UI.csproj" PrivateAssets="all" Private="false" />
+    </ItemGroup>
+    <ItemGroup>
+        <Compile Include="$(MSBuildThisFileDirectory)Configuration/*.cs" Link="Configuration/%(Filename)%(Extension)" />
+        <Compile Include="$(LegacySource)/Configuration/*.cs" Exclude="$(LegacySource)/Configuration/TranslationsPage.cs" Link="Configuration/%(Filename)%(Extension)" />
+        <Compile Include="$(LegacySource)/Translation/*.cs;$(LegacySource)/Exceptions/*.cs;$(LegacySource)/Parsing/*.cs;$(LegacySource)/Views/*.cs" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+        <AvaloniaXaml Include="$(LegacySource)/Views/*.axaml" Link="Views/%(Filename)%(Extension)" />
+        <EmbeddedResource Include="$(LegacySource)/Translations/*.yaml" LogicalName="SkyCD.Plugin.Feature.Translation.Translations.%(Filename)%(Extension)" />
+        <None Include="$(MSBuildThisFileDirectory)../../README.md" Pack="true" PackagePath="/" />
+    </ItemGroup>
+</Project>

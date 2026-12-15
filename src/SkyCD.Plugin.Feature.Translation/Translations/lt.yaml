@@ -1,5 +1,7 @@
 window:
   options:
+    method: Metodas
+    auto_translators: Automatiniai vertėjai
     title: Vertimai
     provider: Teikėjas
     api_key: API raktas

@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.Translation.Exceptions;
 using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 using SkyCD.SDK.Services;
+using SkyCD.Plugin.Feature.Translation.Translation;
 
 namespace SkyCD.Plugin.Feature.Translation.Configuration;
 
@@ -30,10 +31,9 @@ internal static class TranslationProviderTest
             // AI targets can perform synchronous work before returning their task.
             return await Task.Run(async () =>
             {
-                var translator = client is null ? new TranslationPlugin(aiText) : new TranslationPlugin(client, aiText);
-                translator.ApplySettings(settings);
+                var translator = new TranslationClient(aiText, client);
                 testToken.ThrowIfCancellationRequested();
-                await translator.TranslateAsync(["Hello world"], "de", testToken).ConfigureAwait(false);
+                await translator.TranslateAsync(settings, ["Hello world"], null, "de", testToken).ConfigureAwait(false);
                 return TranslationSettingsText.TestSucceeded;
             }, testToken).WaitAsync(testToken).ConfigureAwait(false);
         }
