@@ -26,6 +26,8 @@ jobs:
     with:
       publish: ${{ github.event_name == 'push' && github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' && inputs.version != '' }}
       version: ${{ inputs.version || '' }}
+      package-id: SkyCD.Plugin.AutoTranslation.AI
+      project: src/SkyCD.Plugin.AutoTranslation.AI/SkyCD.Plugin.AutoTranslation.AI.csproj
       skycd-ref: main
 
   pack:

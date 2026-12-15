@@ -1,47 +1,18 @@
-# SkyCD.Plugin.Feature.Translation
+# SkyCD.Plugin.AutoTranslation.AI
 
-Adds the **Translations** provider to SkyCD 3.0. GenDesc uses it to translate generated
-descriptions, and the plugin contributes the **Translations** page to **Options → Plugins**.
+Makes configured AI thinking models available as automatic translators in SkyCD. Configure
+your models in their AI provider's settings, then choose a model in the translation settings
+of GenDesc or another plugin that uses automatic translation.
 
-Install **Translation** from **Options → Plugins → Browse** and restart SkyCD.
+This plugin has no Options page. It uses SkyCD's AI service catalog and reflects changes to
+the available thinking models as you configure them.
 
-## Build
+This repository previously published SkyCD.Plugin.Feature.Translation. Its older packages
+remain in the release history. Google, DeepL, and Microsoft Translator have their own plugins.
 
-The plugin uses the host-supplied `SkyCD.UI` assembly, so a SkyCD checkout must be available
-at `.host/SkyCD` or through the `SkyCDHostRoot` MSBuild property. Install the .NET 10 SDK and
-configure the SkyCD GitHub Packages source with a credential that has
-`read:packages` access.
-
-```sh
-git clone https://github.com/SkyCD/SkyCD .host/SkyCD
-dotnet restore src/SkyCD.Plugin.Feature.Translation/SkyCD.Plugin.Feature.Translation.csproj --locked-mode
-dotnet pack src/SkyCD.Plugin.Feature.Translation/SkyCD.Plugin.Feature.Translation.csproj -c Release --no-restore
-```
-
-## Standalone tests
-
-~~~sh
-dotnet test tests/SkyCD.Plugin.Feature.Translation.Tests/SkyCD.Plugin.Feature.Translation.Tests.csproj -c Release
-~~~
-
-## Host integration tests
-
-The **SkyCD host integration** workflow runs on pull requests and can also be started from the
-Actions tab. It builds this checkout and runs the corresponding SkyCD host tests.
-
-To run locally, check out SkyCD beside this repository. From this repository:
+## Build and test
 
 ```sh
-pwsh -File ../SkyCD/tools/scripts/ci/test-standalone-plugin.ps1 -PluginProject src/SkyCD.Plugin.Feature.Translation/SkyCD.Plugin.Feature.Translation.csproj
+dotnet restore SkyCD.Plugin.AutoTranslation.AI.slnx --locked-mode
+dotnet test SkyCD.Plugin.AutoTranslation.AI.slnx --configuration Release --no-restore
 ```
-
-## Releases
-
-The Translation package includes the public provisioning interfaces. The plugin also implements
-the legacy translator interface supplied by SkyCD so existing GenDesc consumers continue to work.
-
-After a version bump merges, tag the commit with the package version prefixed by `v`. GitHub
-Actions publishes the Translation package to GitHub Packages and attaches it to the GitHub
-Release. The Pages workflow regenerates the marketplace manifest and NuGet feed.
-
-[Marketplace manifest](https://skycd.github.io/SkyCD.Plugin.Feature.Translation/plugins.json) · [NuGet service index](https://skycd.github.io/SkyCD.Plugin.Feature.Translation/index.json)
