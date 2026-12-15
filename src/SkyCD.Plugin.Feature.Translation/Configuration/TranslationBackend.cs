@@ -7,7 +7,7 @@ namespace SkyCD.Plugin.Feature.Translation.Configuration;
 
 internal sealed record TranslationBackend(string Id, string Name, PackIconLucideKind Icon, string Setup,
     string? ApiKeySetting = null, string? SetupKey = null, string? SetupUrl = null, string? SetupLinkKey = null,
-    string? NameKey = null, string? Brand = null, IReadOnlyList<string>? IconPaths = null)
+    string? NameKey = null, string? Brand = null, byte[]? IconBytes = null)
 {
     public const string Setting = "backend";
     public const string RegionSetting = "azure.region";

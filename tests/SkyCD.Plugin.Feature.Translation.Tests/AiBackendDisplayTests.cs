@@ -5,7 +5,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using SkyCD.Plugin.Feature.Translation.Configuration;
 using SkyCD.Plugin.Feature.Translation.Provisioning;
-using SkyCD.SDK.Capabilities.AiText;
+using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 using SkyCD.UI.Localization;
 using Xunit;
 
@@ -20,15 +20,14 @@ public sealed class AiBackendDisplayTests
     [Fact]
     public void FromTargetKeepsProviderArtwork()
     {
-        var backend = TranslationsPage.FromTarget(new AiTextTarget("abc", "Ollama · llama3.2", "http://127.0.0.1:11434")
+        var backend = TranslationsPage.FromTarget(new TestAIService("abc", "Ollama · llama3.2", "http://127.0.0.1:11434")
         {
-            Brand = "llm-backend:ollama"
+            Icon = [137, 80, 78, 71]
         });
 
         Assert.Equal("ai:abc", backend.Id);
         Assert.Equal("Ollama · llama3.2", backend.Name);
-        Assert.Equal("llm-backend:ollama", backend.Brand);
-        Assert.Null(backend.IconPaths);
+        Assert.Equal(new byte[] { 137, 80, 78, 71 }, backend.IconBytes);
         Assert.Null(backend.SetupKey);
         Assert.Equal("http://127.0.0.1:11434", backend.Setup);
     }
@@ -36,14 +35,14 @@ public sealed class AiBackendDisplayTests
     [Fact]
     public void FromTargetKeepsAgentArtwork()
     {
-        var backend = TranslationsPage.FromTarget(new AiTextTarget("node.exe", "Gemini CLI · ACP", "unknown")
+        var backend = TranslationsPage.FromTarget(new TestAIService("node.exe", "Gemini CLI · ACP", "unknown")
         {
-            IconPaths = ["M0 0h10v10H0z"]
+            Icon = "<svg><path d=\"M0 0h10v10H0z\" /></svg>"u8.ToArray()
         });
 
         Assert.Equal("ai:node.exe", backend.Id);
         Assert.Null(backend.Brand);
-        Assert.Equal(["M0 0h10v10H0z"], backend.IconPaths);
+        Assert.NotEmpty(backend.IconBytes!);
     }
 
     [Fact]
@@ -55,7 +54,7 @@ public sealed class AiBackendDisplayTests
         foreach (var destination in new[] { "unknown", "UNKNOWN", "", "  " })
         {
             var key = Assert.IsType<string>(TranslationsPage.FromTarget(
-                new AiTextTarget("agent", "Agent · ACP", destination)).SetupKey);
+                new TestAIService("agent", "Agent · ACP", destination)).SetupKey);
 
             Assert.Equal(TranslationSettingsText.AiBackendSetup, key);
             Assert.NotEqual(key, service.ForNamespace(TranslationSettingsText.Namespace).Get(key, CultureInfo.GetCultureInfo("en")));
@@ -82,20 +81,14 @@ public sealed class AiBackendDisplayTests
         Assert.Single(Assert.IsType<DrawingGroup>(drawing.Drawing).Children);
     }
 
-    [Fact]
-    public void LlmBackendIconsIgnoreUnknownBrands()
-    {
-        Assert.Null(LlmBackendIcons.TryCreate(null));
-        Assert.Null(LlmBackendIcons.TryCreate(""));
-        Assert.Null(LlmBackendIcons.TryCreate("google"));
-        Assert.Null(LlmBackendIcons.TryCreate("llm-backend:no-such-provider"));
-    }
-
     [AvaloniaFact]
-    public void LlmBackendIconsRenderPackagedProviders()
+    public void ServiceArtworkSupportsPngAndSafeSvg()
     {
-        var icon = Assert.IsType<Image>(LlmBackendIcons.TryCreate("llm-backend:ollama"));
-
-        Assert.NotNull(icon.Source);
+        using var resource = SkyCD.Resource.Icons.LlmBackends.BackendIcons.OpenPng("ollama", 16)!;
+        using var png = new System.IO.MemoryStream();
+        resource.CopyTo(png);
+        Assert.IsType<Image>(AgentIcon.TryCreateFromBytes(png.ToArray()));
+        Assert.IsType<Image>(AgentIcon.TryCreateFromBytes("<svg><path d='M0 0h10v10H0z'/></svg>"u8.ToArray()));
+        Assert.Null(AgentIcon.TryCreateFromBytes("<!DOCTYPE svg [<!ENTITY x SYSTEM 'file:///unused'>]><svg>&x;</svg>"u8.ToArray()));
     }
 }

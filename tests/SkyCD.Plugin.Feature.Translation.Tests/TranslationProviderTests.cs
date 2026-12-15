@@ -8,7 +8,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.Translation;
-using SkyCD.SDK.Capabilities.AiText;
+using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 using Xunit;
 
 namespace SkyCD.Plugin.Feature.Translation.Tests;
@@ -19,9 +19,8 @@ public sealed class TranslationProviderTests
     public async Task SelectedAiBackendReceivesOnlyTheSuppliedTranslationValues()
     {
         using var client = new HttpClient();
-        var provider = new TranslationPlugin(client);
         var aiText = new RecordingAiText();
-        provider.InitializeAiTextGeneration(aiText);
+        var provider = new TranslationPlugin(client, aiText);
         provider.ApplySettings(new Dictionary<string, string?> { ["backend"] = "ai:provider/model" });
 
         var result = await provider.TranslateAsync(["Story"], "lt", CancellationToken.None);
@@ -258,15 +257,15 @@ public sealed class TranslationProviderTests
         Assert.Equal(0, handler.RequestCount);
     }
 
-    private sealed class RecordingAiText : IAiTextGenerationApi
+    private sealed class RecordingAiText : IArtifactIntelligentServicesProvider
     {
-        public List<AiTextRequest> Requests { get; } = [];
+        public List<TestAIRequest> Requests { get; } = [];
 
-        public IReadOnlyList<AiTextTarget> GetTargets() => [];
+        public IReadOnlyList<IArtificialIntelligenceService> AvailableAIServiceProviders => [new TestAIService("provider/model", "Test model", "Local", AskAsync)];
 
-        public Task<string> GenerateTextAsync(AiTextRequest request, CancellationToken cancellationToken = default)
+        private Task<string> AskAsync(string input, string? instructions, CancellationToken cancellationToken)
         {
-            Requests.Add(request);
+            Requests.Add(new TestAIRequest("provider/model", instructions, input));
             return Task.FromResult("Istorija");
         }
     }

@@ -6,14 +6,14 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.Translation.Exceptions;
-using SkyCD.SDK.Capabilities.AiText;
+using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 
 namespace SkyCD.Plugin.Feature.Translation.Configuration;
 
 internal static class TranslationProviderTest
 {
     public static async Task<string> RunAsync(IReadOnlyDictionary<string, string?> settings,
-        IAiTextGenerationApi? aiText, CancellationToken cancellationToken, HttpClient? client = null)
+        IArtifactIntelligentServicesProvider? aiText, CancellationToken cancellationToken, HttpClient? client = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var backend = TranslationBackend.FromSettings(settings);
@@ -30,15 +30,13 @@ internal static class TranslationProviderTest
             // AI targets can perform synchronous work before returning their task.
             return await Task.Run(async () =>
             {
-                var translator = client is null ? new TranslationPlugin() : new TranslationPlugin(client);
+                var translator = client is null ? new TranslationPlugin(aiText) : new TranslationPlugin(client, aiText);
                 translator.ApplySettings(settings);
                 if (backend.Id.StartsWith(TranslationBackend.AiPrefix, StringComparison.Ordinal))
                 {
                     var targetId = backend.Id[TranslationBackend.AiPrefix.Length..];
-                    if (aiText is null || !aiText.GetTargets().Any(target => target.Id == targetId))
+                    if (aiText is null || !aiText.AvailableAIServiceProviders.Any(target => target.Id == targetId))
                         return TranslationSettingsText.TestUnavailable;
-
-                    translator.InitializeAiTextGeneration(aiText);
                 }
 
                 testToken.ThrowIfCancellationRequested();
@@ -57,21 +55,21 @@ internal static class TranslationProviderTest
             var cause = exception is TranslationRequestException { InnerException: { } inner } ? inner : exception;
             return cause switch
             {
-                AiTextGenerationException { Kind: AiTextFailureKind.AgentNotStarted } =>
+                AiAgentNotStartedException =>
                     TranslationSettingsText.TestAgentStart,
-                AiTextGenerationException { Kind: AiTextFailureKind.AuthenticationRequired } =>
+                AiAuthenticationRequiredException =>
                     TranslationSettingsText.TestAuthenticationRequired,
-                AiTextGenerationException { Kind: AiTextFailureKind.TimedOut } =>
+                AiTimedOutException =>
                     TranslationSettingsText.TestTimeout,
-                AiTextGenerationException { Kind: AiTextFailureKind.TargetUnavailable } =>
+                AiTargetUnavailableException =>
                     TranslationSettingsText.TestUnavailable,
-                AiTextGenerationException { Kind: AiTextFailureKind.EmptyResult } =>
+                AiEmptyResultException =>
                     TranslationSettingsText.TestEmptyResult,
-                AiTextGenerationException { Kind: AiTextFailureKind.NetworkUnreachable } =>
+                AiNetworkUnreachableException =>
                     TranslationSettingsText.TestNetwork,
-                AiTextGenerationException { Kind: AiTextFailureKind.RateLimited } =>
+                AiRateLimitedException =>
                     TranslationSettingsText.TestQuota,
-                AiTextGenerationException { Kind: AiTextFailureKind.RequestRejected } =>
+                AiRequestRejectedException =>
                     TranslationSettingsText.TestRejected,
                 HttpRequestException
                 {

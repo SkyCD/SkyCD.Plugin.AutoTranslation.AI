@@ -11,7 +11,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SkyCD.Plugin.Feature.Translation.Configuration;
-using SkyCD.SDK.Capabilities.AiText;
+using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Ui;
 using SkyCD.SDK.Localization;
@@ -97,8 +97,7 @@ public sealed class TranslationOptionsTests
 
     private static PageHost ShowPage(FakeAi ai, RecordingDialogApi dialogs)
     {
-        var page = new TranslationsPage { ShowResultDialogAsync = dialogs.ShowAsync };
-        page.InitializeAiTextGeneration(ai);
+        var page = new TranslationsPage(aiText: ai) { ShowResultDialogAsync = dialogs.ShowAsync };
         LocalizationService.Current.Register(TranslationSettingsText.Namespace, SettingsCatalogTests.RegisteredCatalog().GetCatalog);
         using var configuration = page.CreatePageAsync(new PluginConfigurationRequest
         {
@@ -135,16 +134,15 @@ public sealed class TranslationOptionsTests
         Dispatcher.UIThread.RunJobs();
     }
 
-    private sealed class FakeAi(Func<CancellationToken, Task<string>> generate) : IAiTextGenerationApi
+    private sealed class FakeAi(Func<CancellationToken, Task<string>> generate) : IArtifactIntelligentServicesProvider
     {
         private int callCount;
 
         public int CallCount => Volatile.Read(ref callCount);
 
-        public IReadOnlyList<AiTextTarget> GetTargets() => [new("fake", "Fake target", "Local")];
+        public IReadOnlyList<IArtificialIntelligenceService> AvailableAIServiceProviders => [new TestAIService("fake", "Fake target", "Local", AskAsync)];
 
-        public async Task<string> GenerateTextAsync(AiTextRequest request,
-            CancellationToken cancellationToken = default)
+        private async Task<string> AskAsync(string input, string? instructions, CancellationToken cancellationToken)
         {
             Interlocked.Increment(ref callCount);
             return await generate(cancellationToken);

@@ -28,8 +28,7 @@ internal sealed partial class TranslationBackendItem : UserControl
 
         Icon.Content = ProviderBrandIcons.TryCreate(backend.Brand) is not null
             ? new ProviderBrandIcon { Brand = backend.Brand }
-            : LlmBackendIcons.TryCreate(backend.Brand)
-                ?? AgentIcon.TryCreate(backend.IconPaths)
+            : AgentIcon.TryCreateFromBytes(backend.IconBytes)
                 ?? new PackIconControl { Kind = backend.Icon, VerticalAlignment = VerticalAlignment.Center };
         BackendName.Text = backend.Name;
         if (backend.NameKey is { } nameKey)

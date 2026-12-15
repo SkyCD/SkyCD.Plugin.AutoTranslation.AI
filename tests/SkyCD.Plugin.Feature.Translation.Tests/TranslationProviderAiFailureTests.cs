@@ -1,8 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.Translation.Configuration;
-using SkyCD.SDK.Capabilities.AiText;
+using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 using Xunit;
 
 namespace SkyCD.Plugin.Feature.Translation.Tests;
@@ -11,18 +12,18 @@ namespace SkyCD.Plugin.Feature.Translation.Tests;
 public sealed class TranslationProviderAiFailureTests
 {
     [Theory]
-    [InlineData(AiTextFailureKind.AgentNotStarted, TranslationSettingsText.TestAgentStart)]
-    [InlineData(AiTextFailureKind.AuthenticationRequired, TranslationSettingsText.TestAuthenticationRequired)]
-    [InlineData(AiTextFailureKind.TimedOut, TranslationSettingsText.TestTimeout)]
-    [InlineData(AiTextFailureKind.TargetUnavailable, TranslationSettingsText.TestUnavailable)]
-    [InlineData(AiTextFailureKind.EmptyResult, TranslationSettingsText.TestEmptyResult)]
-    [InlineData(AiTextFailureKind.NetworkUnreachable, TranslationSettingsText.TestNetwork)]
-    [InlineData(AiTextFailureKind.RateLimited, TranslationSettingsText.TestQuota)]
-    [InlineData(AiTextFailureKind.RequestRejected, TranslationSettingsText.TestRejected)]
-    [InlineData(AiTextFailureKind.Unknown, TranslationSettingsText.TestFailed)]
-    public async Task AiFailuresReturnActionableFeedback(AiTextFailureKind kind, string expected)
+    [InlineData(typeof(AiAgentNotStartedException), TranslationSettingsText.TestAgentStart)]
+    [InlineData(typeof(AiAuthenticationRequiredException), TranslationSettingsText.TestAuthenticationRequired)]
+    [InlineData(typeof(AiTimedOutException), TranslationSettingsText.TestTimeout)]
+    [InlineData(typeof(AiTargetUnavailableException), TranslationSettingsText.TestUnavailable)]
+    [InlineData(typeof(AiEmptyResultException), TranslationSettingsText.TestEmptyResult)]
+    [InlineData(typeof(AiNetworkUnreachableException), TranslationSettingsText.TestNetwork)]
+    [InlineData(typeof(AiRateLimitedException), TranslationSettingsText.TestQuota)]
+    [InlineData(typeof(AiRequestRejectedException), TranslationSettingsText.TestRejected)]
+    [InlineData(typeof(AiUnknownFailureException), TranslationSettingsText.TestFailed)]
+    public async Task AiFailuresReturnActionableFeedback(Type failureType, string expected)
     {
-        Assert.Equal(expected, await TranslationProviderTest.RunAsync(Settings(), new FailingAi(kind),
+        Assert.Equal(expected, await TranslationProviderTest.RunAsync(Settings(), new FailingAi(failureType),
             CancellationToken.None));
     }
 
@@ -36,19 +37,19 @@ public sealed class TranslationProviderAiFailureTests
     private static Dictionary<string, string?> Settings() =>
         new() { ["backend"] = "ai:plugin/model" };
 
-    private sealed class FailingAi(AiTextFailureKind kind) : IAiTextGenerationApi
+    private sealed class FailingAi(Type failureType) : IArtifactIntelligentServicesProvider
     {
-        public IReadOnlyList<AiTextTarget> GetTargets() => [new("plugin/model", "Test model", "Local")];
+        public IReadOnlyList<IArtificialIntelligenceService> AvailableAIServiceProviders => [new TestAIService("plugin/model", "Test model", "Local", AskAsync)];
 
-        public Task<string> GenerateTextAsync(AiTextRequest request, CancellationToken cancellationToken = default) =>
-            Task.FromException<string>(new AiTextGenerationException(kind, "safe reason"));
+        private Task<string> AskAsync(string input, string? instructions, CancellationToken cancellationToken) =>
+            Task.FromException<string>((Exception)Activator.CreateInstance(failureType, [null])!);
     }
 
-    private sealed class EmptyAi : IAiTextGenerationApi
+    private sealed class EmptyAi : IArtifactIntelligentServicesProvider
     {
-        public IReadOnlyList<AiTextTarget> GetTargets() => [new("plugin/model", "Test model", "Local")];
+        public IReadOnlyList<IArtificialIntelligenceService> AvailableAIServiceProviders => [new TestAIService("plugin/model", "Test model", "Local", AskAsync)];
 
-        public Task<string> GenerateTextAsync(AiTextRequest request, CancellationToken cancellationToken = default) =>
+        private Task<string> AskAsync(string input, string? instructions, CancellationToken cancellationToken) =>
             Task.FromResult("   ");
     }
 }
