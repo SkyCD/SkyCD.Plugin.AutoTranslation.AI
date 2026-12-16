@@ -65,5 +65,3 @@ provide [Google Translate](https://translate.google.com), [DeepL](https://www.de
 
 This repository previously published its packages as SkyCD.Plugin.Feature.Translation. Those
 older packages remain in the release history.
-
-Licensed under [BSD-2-Clause](LICENSE).
