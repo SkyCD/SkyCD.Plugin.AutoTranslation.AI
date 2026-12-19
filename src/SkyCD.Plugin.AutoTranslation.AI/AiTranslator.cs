@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.ArtificialIntelligence;
+using SkyCD.SDK.Capabilities.ArtificialIntelligence.Exceptions;
 using SkyCD.SDK.Capabilities.AutoTranslation;
 using SkyCD.SDK.Services;
 
@@ -23,7 +24,7 @@ public sealed class AiTranslator(IArtifactIntelligentService aiServices) : IAuto
         .Select(entry => new AutomaticTranslationMethod(entry.Key, entry.Value.Name))
         .ToArray();
 
-    public IReadOnlyList<string> GetConfiguredMethodIds() => Methods.Select(method => method.Id).ToArray();
+    public IReadOnlyList<string> ConfiguredMethodIds => Methods.Select(method => method.Id).ToArray();
 
     public async Task<string> TranslateAsync(string methodId, string text, string? langFrom, string langTo,
         CancellationToken cancellationToken = default)
