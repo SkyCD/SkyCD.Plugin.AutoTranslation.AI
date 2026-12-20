@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.ArtificialIntelligence;
+using SkyCD.SDK.Capabilities.ArtificialIntelligence.Exceptions;
 using Xunit;
 using SkyCD.SDK.Services;
 
@@ -28,10 +29,10 @@ public sealed class AiTranslatorTests
                 Assert.Equal("Model", first.Name);
             },
             second => Assert.Equal("second/reasoning", second.Id));
-        Assert.Equal(["first/reasoning", "second/reasoning"], translator.GetConfiguredMethodIds());
+        Assert.Equal(["first/reasoning", "second/reasoning"], translator.ConfiguredMethodIds);
 
         catalog.Services.Remove("first/reasoning");
-        Assert.Equal(["second/reasoning"], translator.GetConfiguredMethodIds());
+        Assert.Equal(["second/reasoning"], translator.ConfiguredMethodIds);
     }
 
     [Theory]
