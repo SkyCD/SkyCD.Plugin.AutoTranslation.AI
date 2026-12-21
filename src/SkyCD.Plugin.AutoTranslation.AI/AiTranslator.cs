@@ -1,12 +1,13 @@
+using SkyCD.Plugin.AutoTranslation.AI.Exceptions;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.ArtificialIntelligence;
-using SkyCD.SDK.Capabilities.ArtificialIntelligence.Exceptions;
-using SkyCD.SDK.Capabilities.AutoTranslation;
-using SkyCD.SDK.Services;
+
+using SkyCD.SDK.ArtificialIntelligence.Exceptions;
+using SkyCD.SDK.Localization.AutomaticTranslation;
+using SkyCD.SDK.ArtificialIntelligence;
 
 namespace SkyCD.Plugin.AutoTranslation.AI;
 

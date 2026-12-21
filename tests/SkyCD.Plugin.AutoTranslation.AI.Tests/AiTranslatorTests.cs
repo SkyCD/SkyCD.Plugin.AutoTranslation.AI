@@ -1,10 +1,11 @@
+using SkyCD.Plugin.AutoTranslation.AI.Exceptions;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.ArtificialIntelligence;
-using SkyCD.SDK.Capabilities.ArtificialIntelligence.Exceptions;
+using SkyCD.SDK.ArtificialIntelligence;
+using SkyCD.SDK.ArtificialIntelligence.Models;
+using SkyCD.SDK.ArtificialIntelligence.Exceptions;
 using Xunit;
-using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.AutoTranslation.AI.Tests;
 
